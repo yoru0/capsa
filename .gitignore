@@ -15,5 +15,13 @@ go.work.sum
 # env
 .env
 
-# IDE
+# IDE / editors
 .vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Agents
+.claude/settings.local.json
