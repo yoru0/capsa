@@ -1,10 +1,6 @@
 package winner
 
-import (
-	"fmt"
-	"strconv"
-	"strings"
-)
+import "fmt"
 
 type Winner []string
 
@@ -23,19 +19,14 @@ func (w Winner) ShowWinners(players []string) {
 }
 
 func (w Winner) lastPlace(players []string) string {
-	total := 10
-
+	won := make(map[string]bool, len(w))
 	for _, name := range w {
-		parts := strings.Split(name, " ")
-		if len(parts) != 2 {
-			panic("Invalid name format, expected 'Player X'")
-		}
-		num, err := strconv.Atoi(parts[1])
-		if err != nil {
-			panic(err)
-		}
-		total -= num
+		won[name] = true
 	}
-
-	return "Player " + strconv.Itoa(total)
+	for _, name := range players {
+		if !won[name] {
+			return name
+		}
+	}
+	return ""
 }
