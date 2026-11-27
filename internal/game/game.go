@@ -76,9 +76,9 @@ func (g Game) CheckGameDetails(idx int) {
 	fmt.Printf("  },\n")
 
 	fmt.Printf("  \"ComboToBeat\": {\n")
-	fmt.Printf("    \"Type\": \"%v\",\n", g.ComboPlayed.Type)
-	fmt.Printf("    \"Cards\": %v,\n", g.ComboPlayed.Cards)
-	fmt.Printf("    \"Power\": %v\n", g.ComboPlayed.Power)
+	fmt.Printf("    \"Type\": \"%v\",\n", g.ComboToBeat.Type)
+	fmt.Printf("    \"Cards\": %v,\n", g.ComboToBeat.Cards)
+	fmt.Printf("    \"Power\": %v\n", g.ComboToBeat.Power)
 	fmt.Printf("  },\n")
 
 	fmt.Printf("  \"PlayHistory\": %v\n", g.PlayHistory)
