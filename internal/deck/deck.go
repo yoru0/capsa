@@ -58,14 +58,10 @@ func (d Deck) SortDeckBySuitDescending() {
 }
 
 func (d *Deck) DealDeck(players int) []Deck {
-	per := len(*d) / players
 	hands := make([]Deck, players)
-	for i := 0; i < players; i++ {
-		start := i * per
-		end := start + per
-		hands[i] = (*d)[start:end]
+	for i, card := range *d {
+		hands[i%players] = append(hands[i%players], card)
 	}
-	total := players * per
-	*d = (*d)[total:]
+	*d = (*d)[:0]
 	return hands
 }

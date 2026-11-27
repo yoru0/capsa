@@ -39,6 +39,24 @@ func TestDealDeck(t *testing.T) {
 	}
 }
 
+func TestDealDeckUnevenSplit(t *testing.T) {
+	d := NewDeck()
+	hands := d.DealDeck(3)
+	total := 0
+	for i, hand := range hands {
+		if len(hand) < 17 || len(hand) > 18 {
+			t.Errorf("hand %d has %d cards, want 17 or 18", i, len(hand))
+		}
+		total += len(hand)
+	}
+	if total != 52 {
+		t.Errorf("dealt %d cards, want all 52", total)
+	}
+	if len(d) != 0 {
+		t.Errorf("%d cards left in deck after dealing, want 0", len(d))
+	}
+}
+
 func TestSortDeckByRankAscending(t *testing.T) {
 	d := Deck{
 		{Rank: Two, Suit: Diamonds},
