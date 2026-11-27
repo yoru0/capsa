@@ -8,6 +8,8 @@ import (
 	"github.com/yoru0/capsa/internal/deck"
 )
 
+var Input = bufio.NewReader(os.Stdin)
+
 func PrintPlayersHandWithColor(card deck.Card, i int) {
 	colorCode := ""
 
@@ -36,8 +38,18 @@ func PrintIndividualCardWithColor(card deck.Card) {
 	fmt.Printf("%s%s%s ", colorCode, card.Rank.String()+card.Suit.String(), reset)
 }
 
+func ClearScreen() {
+	fmt.Print("\033[H\033[2J")
+}
+
+func PassTo(name string) {
+	ClearScreen()
+	fmt.Printf("Pass to %s. Press Enter when ready...", name)
+	_, _ = Input.ReadString('\n')
+	ClearScreen()
+}
+
 func PressEnterToContinue() {
-	reader := bufio.NewReader(os.Stdin)
 	fmt.Println("Press Enter to continue...")
-	_, _ = reader.ReadString('\n')
+	_, _ = Input.ReadString('\n')
 }

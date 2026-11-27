@@ -3,53 +3,60 @@ package menu
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
+	"strconv"
+	"strings"
 	"time"
 
+	"github.com/yoru0/capsa/internal/design"
 	"github.com/yoru0/capsa/internal/game"
 )
 
 func MainMenu() {
-	var input int
+	runMenu(design.Input, os.Stdout)
+}
 
+func runMenu(in *bufio.Reader, out io.Writer) {
 	for {
-		fmt.Println("十三")
-		fmt.Println("1. New Game")
-		fmt.Println("2. Exit")
-		fmt.Print(">> ")
+		fmt.Fprintln(out, "十三")
+		fmt.Fprintln(out, "1. New Game")
+		fmt.Fprintln(out, "2. Exit")
+		fmt.Fprint(out, ">> ")
 
-		_, err := fmt.Scan(&input)
-
-		if err != nil {
-			fmt.Println("Invalid input. Please enter a number.")
-			continue
+		line, err := in.ReadString('\n')
+		if err != nil && line == "" {
+			return
 		}
 
-		reader := bufio.NewReader(os.Stdin)
-		reader.ReadString('\n')
+		input, err := strconv.Atoi(strings.TrimSpace(line))
+		if err != nil {
+			fmt.Fprintln(out, "Invalid input. Please enter a number.")
+			continue
+		}
 
 		switch input {
 		case 1:
-			loadingBar("Starting game", 4)
+			loadingBar(out, "Starting game", 4)
 			game.StartGame()
 			continue
 		case 2:
-			loadingBar("Exiting.", 2)
-			os.Exit(0)
+			loadingBar(out, "Exiting.", 2)
+			return
 		default:
-			fmt.Println("Invalid input. Please enter 1 or 2.")
+			fmt.Fprintln(out, "Invalid input. Please enter 1 or 2.")
 		}
 
-		fmt.Println('\n')
+		fmt.Fprintln(out)
 	}
 }
 
-func loadingBar(message string, seconds int) {
-	fmt.Println()
-	fmt.Print(message)
+func loadingBar(out io.Writer, message string, seconds int) {
+	fmt.Fprintln(out)
+	fmt.Fprint(out, message)
 	for i := 0; i < seconds; i++ {
-		fmt.Print(".")
+		fmt.Fprint(out, ".")
 		time.Sleep(1 * time.Second)
 	}
-	fmt.Printf("\n\n")
+	fmt.Fprintf(out, "\n\n")
 }

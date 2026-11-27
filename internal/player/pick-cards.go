@@ -1,9 +1,7 @@
 package player
 
 import (
-	"bufio"
 	"fmt"
-	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -14,8 +12,6 @@ import (
 )
 
 func (p *Player) PickCard(lastCombo combo.Combo) (combo.Combo, deck.Deck) {
-	reader := bufio.NewReader(os.Stdin)
-
 	for {
 		if lastCombo.Type == combo.None {
 			fmt.Println("Choose your cards to play (can't skip this turn).")
@@ -24,7 +20,7 @@ func (p *Player) PickCard(lastCombo combo.Combo) (combo.Combo, deck.Deck) {
 			fmt.Println("Choose your cards to play or press `Enter` to skip.")
 			fmt.Print("> ")
 		}
-		line, _ := reader.ReadString('\n')
+		line, _ := design.Input.ReadString('\n')
 		parts := strings.Fields(line)
 		var combos combo.Combo
 
