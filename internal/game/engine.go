@@ -12,6 +12,7 @@ import (
 
 func StartGame() {
 	g := NewGame(4)
+	design.PressEnterToContinue()
 	var w winner.Winner
 	var lastPlayerThatPlay string
 
@@ -25,6 +26,8 @@ func StartGame() {
 			for g.Players[g.CurrIndex].Skip || len(g.Players[g.CurrIndex].Hand) == 0 {
 				g.NextPlayerTurn()
 			}
+			
+			design.PassTo(g.Players[g.CurrIndex].Name)
 
 			detailBar(*g, sp)
 
