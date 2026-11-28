@@ -24,4 +24,6 @@ go.work.sum
 Thumbs.db
 
 # Agents
-.claude/settings.local.json
+.claude/
+CLAUDE.md
+openspec/

@@ -1,43 +1,27 @@
-<!--
-Sync Impact Report
-- Version change: 1.0.0 → 2.0.0
-  - MAJOR because Principle VI was redefined (stdlib-only → approved dependencies only).
-- Modified principles:
-  - III. Engine/UI Separation → III. Headless Engine (expanded: state machine, no blocking,
-    time-agnostic)
-  - IV. Idiomatic Go per go.dev → IV. Idiomatic Code per Official Guidance (adds react.dev and
-    the TypeScript Handbook for frontend code)
-  - V. Robust Player Input (expanded to web clients and server responses)
-  - VI. Standard Library Only → VI. Approved Dependencies Only (redefined)
-- Added principles: VII. Server Authority
-- Added sections: Architecture (within Scope & Constraints)
-- Modified sections: Scope & Constraints (local-only → terminal + web multiplayer);
-  Development Workflow (frontend quality gates)
-- Removed sections: none
-- Deferred TODOs:
-  - How a fresh clone builds/tests Go when the embedded frontend build output is missing
-    (to be decided in the multiplayer server spec).
-- Templates: not modified (dependent templates read this file at runtime)
--->
-
 # Capsa Constitution
 
 Capsa is a Capsa card game written in Go, played from a terminal or a web browser. It is a
 working game that will keep growing, and a portfolio piece where code quality is a first-class
 goal.
 
+This document holds the project's non-negotiable rules. It applies to every contributor, human or
+AI, regardless of which planning tool is in use.
+
 ## Core Principles
 
-### I. Rules Fidelity
+### I. Specs Are the Source of Truth
 
-- `README.md` is the single source of truth for game rules (suit and rank order, opening rule,
-  turn flow, round reset, winning rule, combos).
-- Every rule in the README MUST be covered by at least one automated test.
-- A rule change MUST follow this order within one change: update `README.md` → add or update a
-  failing test → change the code.
+- `openspec/specs/` is the single source of truth for game rules and system behavior.
+- Any change to specified behavior MUST go through an OpenSpec change, in this order: spec delta →
+  failing test → code. The change is archived into `openspec/specs/` once it is merged.
+- Every scenario in `openspec/specs/` MUST be covered by at least one automated test.
+- `README.md` is player-facing documentation. It MUST NOT contradict the specs and MUST be updated
+  when a rule changes.
+- Transition: until the game rules are captured in `openspec/specs/` (by the first change that
+  touches them), `README.md` describes the current rules.
 
-Rationale: rules may evolve; keeping the README, tests, and code in lockstep prevents the game
-from silently drifting away from its documented behavior.
+Rationale: one authoritative, testable description of behavior prevents the game from silently
+drifting away from what it is supposed to do.
 
 ### II. Test-First Game Logic (NON-NEGOTIABLE)
 
@@ -78,8 +62,11 @@ clients become additions, not rewrites.
   and wins any conflict:
   - React — https://react.dev
   - TypeScript Handbook — https://www.typescriptlang.org/docs/
-- Where these sources are silent (e.g., file naming), contributors (human or AI) MUST ask the
-  maintainer rather than invent a convention.
+- Where these sources are silent, contributors (human or AI) MUST ask the maintainer rather than
+  invent a convention. Decisions made this way are recorded in this document.
+- Go file names (maintainer decision): lowercase, a single word where possible (`game.go`,
+  `view.go`); multi-word names MUST use hyphens (`card-history.go`), not underscores. Underscore
+  suffixes are reserved for the `go` tool (`_test.go`, `_<GOOS>.go`, `_<GOARCH>.go`).
 - Go errors: functions MUST return `error` values for expected failures; `panic` MUST NOT be used
   for control flow, and `os.Exit` MUST NOT appear outside `package main`.
 - Go comments: every package MUST have exactly one package comment; exported identifiers MUST
@@ -111,6 +98,8 @@ Rationale: a game is only as good as its tolerance for mistakes and misbehaving 
   `react-dom`, `typescript`, `vite`, `@vitejs/plugin-react`, `vitest`,
   `@testing-library/react`, and their required type or test-environment companions
   (`@types/react`, `@types/react-dom`, `jsdom`).
+- Development tooling that is not part of the build (currently: OpenSpec) is installed by the
+  maintainer and is not a project dependency.
 - Each approval MUST be recorded by amending this list.
 
 Rationale: every dependency is code to trust, update, and review; few dependencies keep the
@@ -135,7 +124,7 @@ message ordering trivially correct.
 - Engine: Go, headless (Principle III), under `internal/`.
 - Clients:
   - Web client (primary going forward): Vite + React + TypeScript in `web/`, usable on phones.
-  - Terminal client: supported for now; it MAY be retired by amending this constitution.
+  - Terminal client: supported for now; it MAY be retired by amending this document.
 - Transport: REST endpoints for actions (create or join room, play, skip) plus Server-Sent
   Events to push each player's view.
 - Shipping: a single executable; the built web client is embedded in the Go server with
@@ -147,6 +136,7 @@ message ordering trivially correct.
 
 - Follows "Organizing a Go module": commands under `cmd/`, non-public packages under
   `internal/`, web client under `web/`. One repository holds engine, server, and clients.
+- `openspec/` holds specs and changes; `docs/` holds project documentation, including this file.
 
 ### Out of Scope (for now)
 
@@ -163,6 +153,8 @@ message ordering trivially correct.
 
 ## Development Workflow & Human Review Gate
 
+- Planning: changes to specified behavior use OpenSpec (Principle I). Changes with no behavior
+  impact (pure refactors, wording, tooling, docs) MAY skip OpenSpec.
 - Quality gates for Go: every change MUST pass `gofmt`, `go vet ./...`, and `go test ./...`.
 - Quality gates for the web client (once `web/` exists): every change touching `web/` MUST pass
   a strict TypeScript type check and the Vitest suite.
@@ -170,15 +162,18 @@ message ordering trivially correct.
   `docs:`, `chore:`).
 - Human Review Gate (NON-NEGOTIABLE): AI agents MAY edit files and run the quality gates but
   MUST NOT commit, push, or add dependencies. The maintainer reviews, commits, and pushes.
+- Small, reviewable slices: work MUST be delivered in slices that each contain one logical
+  change, build, pass the quality gates, and keep the game playable. An agent MUST stop after each
+  slice and summarize it (what changed, why, files to review, suggested commit message) before
+  starting the next.
+- Branching: each slice gets its own branch created from `develop` and is merged back into
+  `develop` through its own pull request. An agent MAY create the local slice branch; the
+  maintainer commits, pushes, opens, and merges the pull request.
 
 ## Governance
 
-- This constitution supersedes other practices for this repository.
-- The maintainer may amend it at any time. Each amendment updates the version footer using
-  semantic versioning (MAJOR: principle removed or redefined; MINOR: principle or section added
-  or materially expanded; PATCH: clarifications and wording).
-- Every `/speckit-plan` MUST include a constitution check against these principles; any deviation
-  from a non-NON-NEGOTIABLE principle MUST be explicitly justified in the plan. NON-NEGOTIABLE
+- This document supersedes other practices for this repository.
+- The maintainer may amend it at any time; amendments are recorded through normal commits.
+- Every OpenSpec change's design MUST be checked against these principles; any deviation from a
+  principle not marked NON-NEGOTIABLE MUST be explicitly justified in the change. NON-NEGOTIABLE
   principles admit no exceptions.
-
-**Version**: 2.0.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
