@@ -22,8 +22,3 @@ go.work.sum
 # OS
 .DS_Store
 Thumbs.db
-
-# Agents
-.claude/
-CLAUDE.md
-openspec/
