@@ -8,11 +8,56 @@ func TestNewDeck(t *testing.T) {
 		t.Fatalf("len(NewDeck()) = %d, want 52", len(d))
 	}
 	seen := make(map[Card]bool)
+	perSuit := make(map[Suit]int)
+	perRank := make(map[Rank]int)
 	for _, card := range d {
 		if seen[card] {
 			t.Errorf("duplicate card %v", card)
 		}
 		seen[card] = true
+		perSuit[card.Suit]++
+		perRank[card.Rank]++
+	}
+	for s := Diamonds; s <= Spades; s++ {
+		if perSuit[s] != 13 {
+			t.Errorf("suit %v has %d cards, want 13", s, perSuit[s])
+		}
+	}
+	for r := Three; r <= Two; r++ {
+		if perRank[r] != 4 {
+			t.Errorf("rank %v has %d cards, want 4", r, perRank[r])
+		}
+	}
+	if len(perSuit) != 4 || len(perRank) != 13 {
+		t.Errorf("got %d suits and %d ranks, want 4 and 13", len(perSuit), len(perRank))
+	}
+}
+
+func TestTwoIsTheHighestRank(t *testing.T) {
+	order := []Rank{Three, Four, Five, Six, Seven, Eight, Nine, Ten, Jack, Queen, King, Ace, Two}
+	for i := 1; i < len(order); i++ {
+		if order[i] <= order[i-1] {
+			t.Errorf("%v should rank above %v", order[i], order[i-1])
+		}
+	}
+	if Two <= Ace {
+		t.Errorf("2 should rank above A")
+	}
+}
+
+func TestSpadesIsTheHighestSuit(t *testing.T) {
+	d := Deck{
+		{Rank: Seven, Suit: Spades},
+		{Rank: Seven, Suit: Diamonds},
+		{Rank: Seven, Suit: Hearts},
+		{Rank: Seven, Suit: Clubs},
+	}
+	d.SortDeckByRankAscending()
+	want := []string{"♦", "♣", "♥", "♠"}
+	for i := range want {
+		if got := d[i].Suit.String(); got != want[i] {
+			t.Fatalf("suit order = %v, want %v", d, want)
+		}
 	}
 }
 
@@ -42,10 +87,11 @@ func TestDealDeck(t *testing.T) {
 func TestDealDeckUnevenSplit(t *testing.T) {
 	d := NewDeck()
 	hands := d.DealDeck(3)
+	want := []int{18, 17, 17}
 	total := 0
 	for i, hand := range hands {
-		if len(hand) < 17 || len(hand) > 18 {
-			t.Errorf("hand %d has %d cards, want 17 or 18", i, len(hand))
+		if len(hand) != want[i] {
+			t.Errorf("hand %d has %d cards, want %d", i, len(hand), want[i])
 		}
 		total += len(hand)
 	}
@@ -86,6 +132,7 @@ func TestStrings(t *testing.T) {
 		{Card{Rank: Three, Suit: Spades}, "3♠"},
 		{Card{Rank: Ten, Suit: Hearts}, "10♥"},
 		{Card{Rank: Jack, Suit: Clubs}, "J♣"},
+		{Card{Rank: Queen, Suit: Spades}, "Q♠"},
 		{Card{Rank: Two, Suit: Diamonds}, "2♦"},
 	}
 	for _, tt := range tests {
