@@ -1,6 +1,7 @@
 package player
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/yoru0/capsa/internal/deck"
@@ -11,12 +12,37 @@ func TestNewPlayers(t *testing.T) {
 	if len(p) != 4 {
 		t.Fatalf("got %d players, want 4", len(p))
 	}
+	seen := make(map[deck.Card]bool)
 	for i, pl := range p {
 		if pl.Id != i {
 			t.Errorf("player %d has Id %d", i, pl.Id)
 		}
+		if want := fmt.Sprintf("Player %d", i+1); pl.Name != want {
+			t.Errorf("player %d is named %q, want %q", i, pl.Name, want)
+		}
 		if len(pl.Hand) != 13 {
 			t.Errorf("%s has %d cards, want 13", pl.Name, len(pl.Hand))
+		}
+		for _, card := range pl.Hand {
+			if seen[card] {
+				t.Errorf("card %v dealt twice", card)
+			}
+			seen[card] = true
+		}
+	}
+	if len(seen) != 52 {
+		t.Errorf("dealt %d distinct cards, want 52", len(seen))
+	}
+}
+
+func TestNewPlayersHandsAreSorted(t *testing.T) {
+	for _, pl := range NewPlayers(4) {
+		for i := 1; i < len(pl.Hand); i++ {
+			prev, curr := pl.Hand[i-1], pl.Hand[i]
+			if curr.Rank < prev.Rank || (curr.Rank == prev.Rank && curr.Suit <= prev.Suit) {
+				t.Errorf("%s hand not sorted at %d: %v", pl.Name, i, pl.Hand)
+				break
+			}
 		}
 	}
 }
@@ -50,7 +76,32 @@ func TestRemoveThree(t *testing.T) {
 		}
 	}
 	if len(p[0].Hand) != 1 || len(p[1].Hand) != 1 {
-		t.Errorf("hand sizes = %d, %d; want 1, 1", len(p[0].Hand), len(p[1].Hand))
+		t.Fatalf("hand sizes = %d, %d; want 1, 1", len(p[0].Hand), len(p[1].Hand))
+	}
+	if want := (deck.Card{Rank: deck.Nine, Suit: deck.Clubs}); p[0].Hand[0] != want {
+		t.Errorf("Player 1 kept %v, want %v", p[0].Hand[0], want)
+	}
+	if want := (deck.Card{Rank: deck.King, Suit: deck.Hearts}); p[1].Hand[0] != want {
+		t.Errorf("Player 2 kept %v, want %v", p[1].Hand[0], want)
+	}
+}
+
+func TestThreeOfSpadesHolderLeadsAfterDiscarding(t *testing.T) {
+	p := Players{
+		{Id: 0, Name: "Player 1", Hand: deck.Deck{{Rank: deck.Three, Suit: deck.Hearts}, {Rank: deck.Four, Suit: deck.Clubs}}},
+		{Id: 1, Name: "Player 2", Hand: deck.Deck{{Rank: deck.Five, Suit: deck.Spades}}},
+		{Id: 2, Name: "Player 3", Hand: deck.Deck{{Rank: deck.Three, Suit: deck.Spades}, {Rank: deck.Ace, Suit: deck.Diamonds}}},
+		{Id: 3, Name: "Player 4", Hand: deck.Deck{{Rank: deck.Two, Suit: deck.Hearts}}},
+	}
+	first := p.WhoPlaysFirst()
+	p.RemoveThree()
+	if first != 2 {
+		t.Fatalf("first player = %d, want 2", first)
+	}
+	for _, card := range p[first].Hand {
+		if card.Rank == deck.Three && card.Suit == deck.Spades {
+			t.Errorf("%s still holds 3♠", p[first].Name)
+		}
 	}
 }
 

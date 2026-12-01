@@ -6,7 +6,6 @@ import (
 	"github.com/yoru0/capsa/internal/deck"
 )
 
-// c is a shorthand for building a card in test tables.
 func c(r deck.Rank, s deck.Suit) deck.Card {
 	return deck.Card{Rank: r, Suit: s}
 }
@@ -70,6 +69,7 @@ func TestIsStraight(t *testing.T) {
 		{"in order", d(c(deck.Five, D), c(deck.Six, C), c(deck.Seven, H), c(deck.Eight, S), c(deck.Nine, D)), true},
 		{"unsorted", d(c(deck.Nine, D), c(deck.Five, C), c(deck.Eight, H), c(deck.Six, S), c(deck.Seven, D)), true},
 		{"ten to ace", d(c(deck.Ten, D), c(deck.Jack, C), c(deck.Queen, H), c(deck.King, S), c(deck.Ace, D)), true},
+		{"jack to two", d(c(deck.Jack, D), c(deck.Queen, C), c(deck.King, H), c(deck.Ace, S), c(deck.Two, D)), true},
 		{"gap", d(c(deck.Five, D), c(deck.Six, C), c(deck.Seven, H), c(deck.Eight, S), c(deck.Ten, D)), false},
 		{"contains pair", d(c(deck.Five, D), c(deck.Five, C), c(deck.Six, H), c(deck.Seven, S), c(deck.Eight, D)), false},
 		{"four cards", d(c(deck.Five, D), c(deck.Six, C), c(deck.Seven, H), c(deck.Eight, S)), false},
@@ -165,6 +165,7 @@ func TestCheckCombo(t *testing.T) {
 		{"pair takes higher suit", d(c(deck.Nine, S), c(deck.Nine, D)), true, Pair, c(deck.Nine, S)},
 		{"triple", d(c(deck.Jack, H), c(deck.Jack, D), c(deck.Jack, C)), true, Triple, c(deck.Jack, H)},
 		{"straight", d(c(deck.Nine, D), c(deck.Five, C), c(deck.Eight, H), c(deck.Six, S), c(deck.Seven, D)), true, Straight, c(deck.Nine, D)},
+		{"straight ending in two", d(c(deck.Two, D), c(deck.Jack, C), c(deck.Ace, H), c(deck.Queen, S), c(deck.King, D)), true, Straight, c(deck.Two, D)},
 		{"flush", d(c(deck.Four, H), c(deck.Ace, H), c(deck.Nine, H), c(deck.Jack, H), c(deck.Seven, H)), true, Flush, c(deck.Ace, H)},
 		{"full house power is triple", d(c(deck.King, S), c(deck.Six, D), c(deck.King, D), c(deck.Six, C), c(deck.Six, H)), true, FullHouse, c(deck.Six, H)},
 		{"four of a kind power is quad", d(c(deck.Six, D), c(deck.Six, C), c(deck.Six, H), c(deck.Six, S), c(deck.King, D)), true, FourOfAKind, c(deck.Six, S)},
@@ -190,7 +191,6 @@ func TestCheckCombo(t *testing.T) {
 	}
 }
 
-// mustCombo builds a combo from cards and fails the test if they are not a valid combo.
 func mustCombo(t *testing.T, cards deck.Deck) Combo {
 	t.Helper()
 	valid, cb := CheckCombo(cards)
@@ -225,7 +225,7 @@ func TestCheckStrongerCombo(t *testing.T) {
 		{"pair higher rank", d(c(deck.Nine, S), c(deck.Nine, H)), d(c(deck.Ten, D), c(deck.Ten, C)), true},
 		{"pair same rank decided by top suit", d(c(deck.Nine, D), c(deck.Nine, H)), d(c(deck.Nine, C), c(deck.Nine, S)), true},
 		{"triple lower rank", d(c(deck.Jack, D), c(deck.Jack, C), c(deck.Jack, H)), d(c(deck.Ten, D), c(deck.Ten, C), c(deck.Ten, H)), false},
-		{"length mismatch", d(c(deck.Four, D)), d(c(deck.Two, D), c(deck.Two, S)), false},
+		{"pair cannot answer a single", d(c(deck.Four, D)), d(c(deck.Two, D), c(deck.Two, S)), false},
 		{"straight higher straight", straightLow, straightHigh, true},
 		{"straight lower straight", straightHigh, straightLow, false},
 		{"flush beats straight", straightHigh, flushLow, true},
