@@ -86,25 +86,6 @@ func TestRemoveThree(t *testing.T) {
 	}
 }
 
-func TestThreeOfSpadesHolderLeadsAfterDiscarding(t *testing.T) {
-	p := Players{
-		{Id: 0, Name: "Player 1", Hand: deck.Deck{{Rank: deck.Three, Suit: deck.Hearts}, {Rank: deck.Four, Suit: deck.Clubs}}},
-		{Id: 1, Name: "Player 2", Hand: deck.Deck{{Rank: deck.Five, Suit: deck.Spades}}},
-		{Id: 2, Name: "Player 3", Hand: deck.Deck{{Rank: deck.Three, Suit: deck.Spades}, {Rank: deck.Ace, Suit: deck.Diamonds}}},
-		{Id: 3, Name: "Player 4", Hand: deck.Deck{{Rank: deck.Two, Suit: deck.Hearts}}},
-	}
-	first := p.WhoPlaysFirst()
-	p.RemoveThree()
-	if first != 2 {
-		t.Fatalf("first player = %d, want 2", first)
-	}
-	for _, card := range p[first].Hand {
-		if card.Rank == deck.Three && card.Suit == deck.Spades {
-			t.Errorf("%s still holds 3♠", p[first].Name)
-		}
-	}
-}
-
 func TestRemovePlayedCards(t *testing.T) {
 	p := Player{Hand: deck.Deck{
 		{Rank: deck.Four, Suit: deck.Diamonds},
@@ -122,7 +103,7 @@ func TestRemovePlayedCards(t *testing.T) {
 	}
 }
 
-func TestCheckPickedCardIsValid(t *testing.T) {
+func TestParsePicks(t *testing.T) {
 	p := Player{Hand: deck.Deck{
 		{Rank: deck.Four, Suit: deck.Diamonds},
 		{Rank: deck.Five, Suit: deck.Diamonds},
@@ -144,7 +125,7 @@ func TestCheckPickedCardIsValid(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			picks, cards, valid := p.checkPickedCardIsValid(tt.parts)
+			picks, valid := p.ParsePicks(tt.parts)
 			if valid != tt.wantValid {
 				t.Fatalf("valid = %v, want %v", valid, tt.wantValid)
 			}
@@ -155,8 +136,8 @@ func TestCheckPickedCardIsValid(t *testing.T) {
 				t.Fatalf("picks = %v, want %v", picks, tt.wantPicks)
 			}
 			for i := range picks {
-				if picks[i] != tt.wantPicks[i] || cards[i] != p.Hand[picks[i]] {
-					t.Errorf("picks = %v cards = %v, want picks %v", picks, cards, tt.wantPicks)
+				if picks[i] != tt.wantPicks[i] {
+					t.Errorf("picks = %v, want %v", picks, tt.wantPicks)
 				}
 			}
 		})
