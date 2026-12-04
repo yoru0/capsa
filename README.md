@@ -27,7 +27,7 @@ A terminal-based implementation of classic **Capsa** card game.
 2. On your turn, you may either:
    - Play a valid combo that **beats** the last combo, or
    - **Skip** your turn.
-3. A round ends when **3 players skip consecutively**, resetting the combo.
+3. A round ends when **all but one player still holding cards have skipped**, resetting the combo.
 4. The player who plays after a round reset can play **any valid combo**.
 
 ### Winning Rule
@@ -63,4 +63,4 @@ Clone:
 ```bash
 git clone https://github.com/yoru0/capsa.git
 cd capsa
-go run cmd/main.go
+go run ./cmd
