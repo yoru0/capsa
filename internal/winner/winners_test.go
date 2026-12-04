@@ -44,7 +44,16 @@ func TestLastPlace(t *testing.T) {
 	}
 }
 
-// safeLastPlace turns a panic into an error so one bad case doesn't stop the other tests.
+func TestStandingsListsFinishingOrderThenLoser(t *testing.T) {
+	players := []string{"Player 1", "Player 2", "Player 3", "Player 4"}
+	w := Winner{"Player 2", "Player 4", "Player 1"}
+	got := w.Standings(players)
+	want := []string{"Player 2", "Player 4", "Player 1", "Player 3"}
+	if fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Errorf("Standings() = %v, want %v", got, want)
+	}
+}
+
 func safeLastPlace(w Winner, players []string) (got string, err error) {
 	defer func() {
 		if r := recover(); r != nil {
