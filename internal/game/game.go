@@ -6,6 +6,7 @@ import (
 	"github.com/yoru0/capsa/internal/combo"
 	"github.com/yoru0/capsa/internal/deck"
 	"github.com/yoru0/capsa/internal/player"
+	"github.com/yoru0/capsa/internal/winner"
 )
 
 type Game struct {
@@ -16,21 +17,35 @@ type Game struct {
 	ComboPlayed   combo.Combo
 	ComboToBeat   combo.Combo
 	PlayHistory   deck.CardHistory
+	Winners       winner.Winner
 }
 
 func NewGame(numPlayers int) *Game {
-	p := player.NewPlayers(numPlayers)
+	return NewGameWithPlayers(player.NewPlayers(numPlayers))
+}
+
+func NewGameWithPlayers(p player.Players) *Game {
 	first := p.WhoPlaysFirst()
 	p.RemoveThree()
 	return &Game{
-		Players:       p,
-		CurrIndex:     first,
-		Round:         1,
-		PlayerSkipped: 0,
-		ComboPlayed:   combo.Combo{Type: combo.None},
-		ComboToBeat:   combo.Combo{Type: combo.None},
-		PlayHistory:   nil,
+		Players:     p,
+		CurrIndex:   first,
+		Round:       1,
+		ComboPlayed: combo.Combo{Type: combo.None},
+		ComboToBeat: combo.Combo{Type: combo.None},
 	}
+}
+
+func (g *Game) Current() *player.Player {
+	return &g.Players[g.CurrIndex]
+}
+
+func (g *Game) activePlayers() int {
+	return len(g.Players) - len(g.Winners)
+}
+
+func (g *Game) Over() bool {
+	return g.activePlayers() <= 1
 }
 
 func (g *Game) ResetPlayerSkips() {
