@@ -51,14 +51,3 @@ func (p Player) ShowPlayerHand() {
 	}
 	fmt.Println()
 }
-
-func (p *Players) RemovePlayerAfterWin(id int) {
-	if id < 0 || id >= len(*p) {
-		return
-	}
-	*p = append((*p)[:id], (*p)[id+1:]...)
-}
-
-func (p *Player) SkipTurn() {
-	p.Skip = true
-}

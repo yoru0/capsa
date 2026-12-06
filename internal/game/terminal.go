@@ -4,13 +4,12 @@ import (
 	"fmt"
 
 	"github.com/yoru0/capsa/internal/design"
-	"github.com/yoru0/capsa/internal/player"
 )
 
 func StartGame() {
 	g := NewGame(4)
 	design.PressEnterToContinue()
-	var skipped player.SkipedPlayerName
+	var skipped []string
 
 	for !g.Over() {
 		p := g.Current()
@@ -45,7 +44,7 @@ func StartGame() {
 	g.Winners.ShowWinners(g.Players.Names())
 }
 
-func detailBar(g Game, sp player.SkipedPlayerName) {
+func detailBar(g Game, sp []string) {
 	fmt.Println("──────────────────────────────────────────────────────────────────────────────────────────────────")
 	fmt.Printf("Round: %-15d Skips: %d ", g.Round, g.PlayerSkipped)
 
