@@ -1,11 +1,12 @@
 package player
 
 import (
-	"fmt"
+	"slices"
 
 	"github.com/yoru0/capsa/internal/deck"
-	"github.com/yoru0/capsa/internal/design"
 )
+
+var ThreeOfSpades = deck.Card{Rank: deck.Three, Suit: deck.Spades}
 
 func (p *Players) WhoPlaysFirst() int {
 	for i := range *p {
@@ -18,34 +19,16 @@ func (p *Players) WhoPlaysFirst() int {
 	return -1
 }
 
-func (p *Players) RemoveThree() {
-	fmt.Println("Threes in hand ~")
-	for i := range *p {
-		var picks []int
-		hasThreeSpades := false
-		for _, card := range (*p)[i].Hand {
-			if card.Rank == deck.Three && card.Suit == deck.Spades {
-				hasThreeSpades = true
-				break
+func (p Players) DiscardThrees() []deck.Deck {
+	threes := make([]deck.Deck, len(p))
+	isThree := func(c deck.Card) bool { return c.Rank == deck.Three }
+	for i := range p {
+		for _, c := range p[i].Hand {
+			if isThree(c) {
+				threes[i] = append(threes[i], c)
 			}
 		}
-		for j, card := range (*p)[i].Hand {
-			if card.Rank == deck.Three {
-				if len(picks) == 0 {
-					if hasThreeSpades {
-						fmt.Printf("->  %s -- ", (*p)[i].Name)
-					} else {
-						fmt.Printf("    %s -- ", (*p)[i].Name)
-					}
-				}
-				design.PrintIndividualCardWithColor(card)
-				picks = append(picks, j)
-			}
-		}
-		if len(picks) > 0 {
-			(*p)[i].RemovePlayedCards(picks)
-			fmt.Println()
-		}
+		p[i].Hand = slices.DeleteFunc(p[i].Hand, isThree)
 	}
-	fmt.Println()
+	return threes
 }

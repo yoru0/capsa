@@ -2,12 +2,16 @@ package game
 
 import (
 	"fmt"
+	"slices"
 
+	"github.com/yoru0/capsa/internal/deck"
 	"github.com/yoru0/capsa/internal/design"
+	"github.com/yoru0/capsa/internal/player"
 )
 
 func StartGame() {
 	g := NewGame(4)
+	printThrees(g.Players, g.Threes)
 	design.PressEnterToContinue()
 	var skipped []string
 
@@ -16,7 +20,7 @@ func StartGame() {
 		design.PassTo(p.Name)
 		detailBar(*g, skipped)
 		fmt.Printf("%s [%d] ~\n", p.Name, len(p.Hand))
-		p.ShowPlayerHand()
+		printHand(p.Hand)
 		name := p.Name
 
 		m, didSkip := chooseMove(g)
@@ -42,6 +46,32 @@ func StartGame() {
 		}
 	}
 	g.Winners.ShowWinners(g.Players.Names())
+}
+
+func printThrees(players player.Players, threes []deck.Deck) {
+	fmt.Println("Threes in hand ~")
+	for i, t := range threes {
+		if len(t) == 0 {
+			continue
+		}
+		marker := "    "
+		if slices.Contains(t, player.ThreeOfSpades) {
+			marker = "->  "
+		}
+		fmt.Printf("%s%s -- ", marker, players[i].Name)
+		for _, c := range t {
+			design.PrintIndividualCardWithColor(c)
+		}
+		fmt.Println()
+	}
+	fmt.Println()
+}
+
+func printHand(h deck.Deck) {
+	for i, c := range h {
+		design.PrintPlayersHandWithColor(c, i)
+	}
+	fmt.Println()
 }
 
 func detailBar(g Game, sp []string) {

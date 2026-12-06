@@ -2,6 +2,7 @@ package player
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/yoru0/capsa/internal/deck"
@@ -55,7 +56,7 @@ func TestWhoPlaysFirst(t *testing.T) {
 	}
 }
 
-func TestRemoveThree(t *testing.T) {
+func TestDiscardThrees(t *testing.T) {
 	p := Players{
 		{Name: "Player 1", Hand: deck.Deck{
 			{Rank: deck.Three, Suit: deck.Diamonds},
@@ -64,22 +65,29 @@ func TestRemoveThree(t *testing.T) {
 		}},
 		{Name: "Player 2", Hand: deck.Deck{{Rank: deck.King, Suit: deck.Hearts}}},
 	}
-	p.RemoveThree()
-	for _, pl := range p {
-		for _, card := range pl.Hand {
-			if card.Rank == deck.Three {
-				t.Errorf("%s still holds %v", pl.Name, card)
-			}
+
+	threes := p.DiscardThrees()
+
+	wantThrees := []deck.Deck{
+		{{Rank: deck.Three, Suit: deck.Diamonds}, {Rank: deck.Three, Suit: deck.Spades}},
+		nil,
+	}
+	if len(threes) != len(wantThrees) {
+		t.Fatalf("got threes for %d players, want %d", len(threes), len(wantThrees))
+	}
+	for i := range wantThrees {
+		if !slices.Equal(threes[i], wantThrees[i]) {
+			t.Errorf("%s discarded %v, want %v", p[i].Name, threes[i], wantThrees[i])
 		}
 	}
-	if len(p[0].Hand) != 1 || len(p[1].Hand) != 1 {
-		t.Fatalf("hand sizes = %d, %d; want 1, 1", len(p[0].Hand), len(p[1].Hand))
+	wantHands := []deck.Deck{
+		{{Rank: deck.Nine, Suit: deck.Clubs}},
+		{{Rank: deck.King, Suit: deck.Hearts}},
 	}
-	if want := (deck.Card{Rank: deck.Nine, Suit: deck.Clubs}); p[0].Hand[0] != want {
-		t.Errorf("Player 1 kept %v, want %v", p[0].Hand[0], want)
-	}
-	if want := (deck.Card{Rank: deck.King, Suit: deck.Hearts}); p[1].Hand[0] != want {
-		t.Errorf("Player 2 kept %v, want %v", p[1].Hand[0], want)
+	for i := range wantHands {
+		if !slices.Equal(p[i].Hand, wantHands[i]) {
+			t.Errorf("%s kept %v, want %v", p[i].Name, p[i].Hand, wantHands[i])
+		}
 	}
 }
 

@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/yoru0/capsa/internal/deck"
-	"github.com/yoru0/capsa/internal/design"
 )
 
 type Player struct {
@@ -41,11 +40,4 @@ func (p Players) Names() []string {
 		names[i] = p[i].Name
 	}
 	return names
-}
-
-func (p Player) ShowPlayerHand() {
-	for i, card := range p.Hand {
-		design.PrintPlayersHandWithColor(card, i)
-	}
-	fmt.Println()
 }

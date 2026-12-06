@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/yoru0/capsa/internal/combo"
+	"github.com/yoru0/capsa/internal/deck"
 	"github.com/yoru0/capsa/internal/player"
 	"github.com/yoru0/capsa/internal/winner"
 )
@@ -17,6 +18,7 @@ type Game struct {
 	ComboToBeat   combo.Combo
 	PlayHistory   History
 	Winners       winner.Winner
+	Threes        []deck.Deck
 }
 
 func NewGame(numPlayers int) *Game {
@@ -25,9 +27,10 @@ func NewGame(numPlayers int) *Game {
 
 func NewGameWithPlayers(p player.Players) *Game {
 	first := p.WhoPlaysFirst()
-	p.RemoveThree()
+	threes := p.DiscardThrees()
 	return &Game{
 		Players:     p,
+		Threes:      threes,
 		CurrIndex:   first,
 		Round:       1,
 		ComboPlayed: combo.Combo{Type: combo.None},
