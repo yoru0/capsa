@@ -14,22 +14,15 @@ type Player struct {
 
 type Players []Player
 
-func NewPlayers(numPlayers int) Players {
+func Deal(n int) Players {
 	d := deck.NewDeck()
 	d.Shuffle()
-	hands := d.Deal(numPlayers)
-	players := make(Players, numPlayers)
+	hands := d.Deal(n)
 
-	for i := range hands {
-		hands[i].SortByRank()
-	}
-
-	for i := 0; i < numPlayers; i++ {
-		players[i] = Player{
-			Name: fmt.Sprintf("Player %d", i+1),
-			Hand: hands[i],
-			Skip: false,
-		}
+	players := make(Players, n)
+	for i, h := range hands {
+		h.SortByRank()
+		players[i] = Player{Name: fmt.Sprintf("Player %d", i+1), Hand: h}
 	}
 	return players
 }

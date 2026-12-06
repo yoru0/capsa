@@ -8,8 +8,8 @@ import (
 	"github.com/yoru0/capsa/internal/deck"
 )
 
-func TestNewPlayers(t *testing.T) {
-	p := NewPlayers(4)
+func TestDeal(t *testing.T) {
+	p := Deal(4)
 	if len(p) != 4 {
 		t.Fatalf("got %d players, want 4", len(p))
 	}
@@ -33,8 +33,8 @@ func TestNewPlayers(t *testing.T) {
 	}
 }
 
-func TestNewPlayersHandsAreSorted(t *testing.T) {
-	for _, pl := range NewPlayers(4) {
+func TestDealHandsAreSorted(t *testing.T) {
+	for _, pl := range Deal(4) {
 		for i := 1; i < len(pl.Hand); i++ {
 			prev, curr := pl.Hand[i-1], pl.Hand[i]
 			if curr.Rank < prev.Rank || (curr.Rank == prev.Rank && curr.Suit <= prev.Suit) {
@@ -45,14 +45,14 @@ func TestNewPlayersHandsAreSorted(t *testing.T) {
 	}
 }
 
-func TestWhoPlaysFirst(t *testing.T) {
+func TestFirstToPlay(t *testing.T) {
 	p := Players{
 		{Name: "Player 1", Hand: deck.Deck{{Rank: deck.Three, Suit: deck.Hearts}}},
 		{Name: "Player 2", Hand: deck.Deck{{Rank: deck.Four, Suit: deck.Spades}}},
 		{Name: "Player 3", Hand: deck.Deck{{Rank: deck.Three, Suit: deck.Spades}}},
 	}
-	if got := p.WhoPlaysFirst(); got != 2 {
-		t.Errorf("WhoPlaysFirst() = %d, want 2", got)
+	if got := p.FirstToPlay(); got != 2 {
+		t.Errorf("FirstToPlay() = %d, want 2", got)
 	}
 }
 

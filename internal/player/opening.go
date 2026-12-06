@@ -8,12 +8,10 @@ import (
 
 var ThreeOfSpades = deck.Card{Rank: deck.Three, Suit: deck.Spades}
 
-func (p *Players) WhoPlaysFirst() int {
-	for i := range *p {
-		for _, card := range (*p)[i].Hand {
-			if card.Rank == deck.Three && card.Suit == deck.Spades {
-				return i
-			}
+func (p Players) FirstToPlay() int {
+	for i := range p {
+		if slices.Contains(p[i].Hand, ThreeOfSpades) {
+			return i
 		}
 	}
 	return -1

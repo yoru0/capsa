@@ -22,11 +22,11 @@ type Game struct {
 }
 
 func NewGame(numPlayers int) *Game {
-	return NewGameWithPlayers(player.NewPlayers(numPlayers))
+	return NewGameWithPlayers(player.Deal(numPlayers))
 }
 
 func NewGameWithPlayers(p player.Players) *Game {
-	first := p.WhoPlaysFirst()
+	first := p.FirstToPlay()
 	threes := p.DiscardThrees()
 	return &Game{
 		Players:     p,
