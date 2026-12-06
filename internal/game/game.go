@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/yoru0/capsa/internal/combo"
-	"github.com/yoru0/capsa/internal/deck"
 	"github.com/yoru0/capsa/internal/player"
 	"github.com/yoru0/capsa/internal/winner"
 )
@@ -16,7 +15,7 @@ type Game struct {
 	PlayerSkipped int
 	ComboPlayed   combo.Combo
 	ComboToBeat   combo.Combo
-	PlayHistory   deck.CardHistory
+	PlayHistory   History
 	Winners       winner.Winner
 }
 

@@ -30,7 +30,7 @@ func chooseWithInput(t *testing.T, h deck.Deck, toBeat combo.Combo, input string
 		ComboToBeat: toBeat,
 	}
 	if toBeat.Type != combo.None {
-		g.PlayHistory = deck.CardHistory{{CardsPlayed: toBeat.Cards, PlayerName: "Player 3"}}
+		g.PlayHistory = History{{Player: "Player 3", Cards: toBeat.Cards}}
 	}
 
 	savedInput := design.Input

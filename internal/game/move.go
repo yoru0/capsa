@@ -37,7 +37,7 @@ func (g *Game) Play(picks []int) (Move, error) {
 	p.RemovePlayedCards(picks)
 	g.ComboPlayed = played
 	g.ComboToBeat = played
-	g.PlayHistory = append(g.PlayHistory, deck.History{CardsPlayed: cards, PlayerName: p.Name})
+	g.PlayHistory = append(g.PlayHistory, Record{Player: p.Name, Cards: cards})
 
 	m := Move{Combo: played}
 	if len(p.Hand) == 0 {
@@ -71,7 +71,7 @@ func (g *Game) endTurn() {
 	}
 	g.NextPlayerTurn()
 	if g.PlayerSkipped >= g.activePlayers()-1 {
-		leader := g.PlayHistory[len(g.PlayHistory)-1].PlayerName
+		leader := g.PlayHistory[len(g.PlayHistory)-1].Player
 		g.startNewRound()
 		g.SetCurrentPlayer(leader)
 	}
@@ -84,5 +84,5 @@ func (g *Game) startNewRound() {
 	g.Round++
 	g.ResetPlayerSkips()
 	g.ResetLastCombo()
-	g.PlayHistory.ResetHistory()
+	g.PlayHistory = nil
 }

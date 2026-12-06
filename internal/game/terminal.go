@@ -62,8 +62,23 @@ func detailBar(g Game, sp player.SkipedPlayerName) {
 
 	fmt.Println()
 	if len(g.PlayHistory) > 0 {
-		g.PlayHistory.ShowHistory()
+		printHistory(g.PlayHistory)
 	}
 
 	fmt.Printf("──────────────────────────────────────────────────────────────────────────────────────────────────\n\n")
+}
+
+func printHistory(h History) {
+	fmt.Println("\nHistory:")
+	for i, r := range h {
+		marker := "    "
+		if i == len(h)-1 {
+			marker = "->  "
+		}
+		fmt.Printf("%s%s -- ", marker, r.Player)
+		for _, c := range r.Cards {
+			design.PrintIndividualCardWithColor(c)
+		}
+		fmt.Println()
+	}
 }

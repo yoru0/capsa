@@ -143,7 +143,7 @@ func TestLeaderPlaysAnyCombo(t *testing.T) {
 	if len(g.Players[0].Hand) != 1 {
 		t.Errorf("Player 1 hand = %v, want one card left", g.Players[0].Hand)
 	}
-	if len(g.PlayHistory) != 1 || g.PlayHistory[0].PlayerName != "Player 1" {
+	if len(g.PlayHistory) != 1 || g.PlayHistory[0].Player != "Player 1" {
 		t.Errorf("history = %v, want the pair played by Player 1", g.PlayHistory)
 	}
 }
