@@ -45,7 +45,7 @@ func StartGame() {
 			skipped = nil
 		}
 	}
-	g.Winners.ShowWinners(g.Players.Names())
+	printStandings(g.Standings())
 }
 
 func printThrees(players player.Players, threes []deck.Deck) {
@@ -94,6 +94,15 @@ func detailBar(g Game, sp []string) {
 		printHistory(g.PlayHistory)
 	}
 
+	fmt.Printf("──────────────────────────────────────────────────────────────────────────────────────────────────\n\n")
+}
+
+func printStandings(standings []string) {
+	fmt.Println("──────────────────────────────────────────────────────────────────────────────────────────────────")
+	fmt.Println("Winners:")
+	for i, name := range standings {
+		fmt.Printf("%d. %s\n", i+1, name)
+	}
 	fmt.Printf("──────────────────────────────────────────────────────────────────────────────────────────────────\n\n")
 }
 
