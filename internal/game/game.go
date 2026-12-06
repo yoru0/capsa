@@ -65,7 +65,7 @@ func (g *Game) NextPlayerTurn() {
 func (g *Game) SetCurrentPlayer(name string) {
 	for i := range g.Players {
 		if g.Players[i].Name == name {
-			g.CurrIndex = g.Players[i].Id
+			g.CurrIndex = i
 			return
 		}
 	}

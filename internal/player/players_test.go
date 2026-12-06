@@ -14,9 +14,6 @@ func TestNewPlayers(t *testing.T) {
 	}
 	seen := make(map[deck.Card]bool)
 	for i, pl := range p {
-		if pl.Id != i {
-			t.Errorf("player %d has Id %d", i, pl.Id)
-		}
 		if want := fmt.Sprintf("Player %d", i+1); pl.Name != want {
 			t.Errorf("player %d is named %q, want %q", i, pl.Name, want)
 		}

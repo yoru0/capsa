@@ -24,7 +24,7 @@ func newTestGame(t *testing.T, hands ...deck.Deck) *Game {
 	t.Helper()
 	players := make(player.Players, len(hands))
 	for i, h := range hands {
-		players[i] = player.Player{Id: i, Name: fmt.Sprintf("Player %d", i+1), Hand: h}
+		players[i] = player.Player{Name: fmt.Sprintf("Player %d", i+1), Hand: h}
 	}
 	var g *Game
 	captureStdout(t, func() { g = NewGameWithPlayers(players) })

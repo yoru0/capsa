@@ -22,9 +22,9 @@ func chooseWithInput(t *testing.T, h deck.Deck, toBeat combo.Combo, input string
 	t.Helper()
 	g := &Game{
 		Players: player.Players{
-			{Id: 0, Name: "Player 1", Hand: h},
-			{Id: 1, Name: "Player 2", Hand: hand(cd(deck.Two, deck.Spades))},
-			{Id: 2, Name: "Player 3", Hand: hand(cd(deck.Two, deck.Hearts))},
+			{Name: "Player 1", Hand: h},
+			{Name: "Player 2", Hand: hand(cd(deck.Two, deck.Spades))},
+			{Name: "Player 3", Hand: hand(cd(deck.Two, deck.Hearts))},
 		},
 		Round:       1,
 		ComboToBeat: toBeat,

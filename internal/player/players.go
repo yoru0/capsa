@@ -8,7 +8,6 @@ import (
 )
 
 type Player struct {
-	Id   int
 	Name string
 	Hand deck.Deck
 	Skip bool
@@ -28,7 +27,6 @@ func NewPlayers(numPlayers int) Players {
 
 	for i := 0; i < numPlayers; i++ {
 		players[i] = Player{
-			Id:   i,
 			Name: fmt.Sprintf("Player %d", i+1),
 			Hand: hands[i],
 			Skip: false,
