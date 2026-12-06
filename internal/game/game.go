@@ -6,7 +6,6 @@ import (
 	"github.com/yoru0/capsa/internal/combo"
 	"github.com/yoru0/capsa/internal/deck"
 	"github.com/yoru0/capsa/internal/player"
-	"github.com/yoru0/capsa/internal/winner"
 )
 
 type Game struct {
@@ -17,8 +16,8 @@ type Game struct {
 	ComboPlayed   combo.Combo
 	ComboToBeat   combo.Combo
 	PlayHistory   History
-	Winners       winner.Winner
 	Threes        []deck.Deck
+	finished      []string
 }
 
 func NewGame(numPlayers int) *Game {
@@ -43,7 +42,7 @@ func (g *Game) Current() *player.Player {
 }
 
 func (g *Game) activePlayers() int {
-	return len(g.Players) - len(g.Winners)
+	return len(g.Players) - len(g.finished)
 }
 
 func (g *Game) Over() bool {

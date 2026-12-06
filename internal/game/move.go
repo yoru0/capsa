@@ -41,10 +41,10 @@ func (g *Game) Play(picks []int) (Move, error) {
 
 	m := Move{Combo: played}
 	if len(p.Hand) == 0 {
-		g.Winners.AppendWinner(p.Name)
+		g.finished = append(g.finished, p.Name)
 		g.startNewRound()
 		m.WentOut = true
-		m.Position = len(g.Winners)
+		m.Position = len(g.finished)
 	}
 	g.endTurn()
 	return m, nil
@@ -59,10 +59,6 @@ func (g *Game) Skip() error {
 	g.PlayerSkipped++
 	g.endTurn()
 	return nil
-}
-
-func (g *Game) Standings() []string {
-	return g.Winners.Standings(g.Players.Names())
 }
 
 func (g *Game) endTurn() {
