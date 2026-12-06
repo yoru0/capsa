@@ -18,12 +18,12 @@ type Players []Player
 
 func NewPlayers(numPlayers int) Players {
 	d := deck.NewDeck()
-	d.ShuffleDeck()
-	hands := d.DealDeck(numPlayers)
+	d.Shuffle()
+	hands := d.Deal(numPlayers)
 	players := make(Players, numPlayers)
 
 	for i := range hands {
-		hands[i].SortDeckByRankAscending()
+		hands[i].SortByRank()
 	}
 
 	for i := 0; i < numPlayers; i++ {

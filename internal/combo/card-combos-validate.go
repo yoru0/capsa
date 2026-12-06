@@ -9,7 +9,7 @@ import (
 func CheckCombo(cards deck.Deck) (bool, Combo) {
 	valid := false
 	var combo Combo
-	cards.SortDeckByRankAscending()
+	cards.SortByRank()
 
 	length := len(cards)
 
