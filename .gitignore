@@ -1,6 +1,5 @@
 # Binaries
 *.exe
-*.exe~
 *.dll
 *.so
 *.dylib
@@ -8,17 +7,13 @@
 # Test binary
 *.test
 
-# Go workspace
+# Go workspace file
 go.work
 go.work.sum
 
-# env
-.env
-
-# IDE / editors
+# Editor / IDE
 .vscode/
 .idea/
 
-# OS
-.DS_Store
-Thumbs.db
+# env file
+.env
