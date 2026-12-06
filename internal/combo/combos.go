@@ -19,17 +19,12 @@ const (
 	FullHouse
 	FourOfAKind
 	StraightFlush
-	InvalidCombo
 )
 
 type Combo struct {
 	Type  ComboType
 	Cards deck.Deck
 	Power deck.Card
-}
-
-func NewCombo(cards deck.Deck) *Combo {
-	return &Combo{}
 }
 
 func IsPair(cards deck.Deck) bool {
@@ -141,8 +136,6 @@ func (c ComboType) String() string {
 		return "Four of a Kind"
 	case StraightFlush:
 		return "Straight Flush"
-	case InvalidCombo:
-		return "Invalid Combo"
 	default:
 		return "Unknown"
 	}
