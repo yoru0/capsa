@@ -26,18 +26,18 @@ func (g *Game) Play(picks []int) (Move, error) {
 		cards = append(cards, p.Hand[i])
 	}
 
-	valid, played := combo.CheckCombo(cards)
-	if !valid || played.Type == combo.Skip {
+	played, ok := combo.New(cards)
+	if !ok || played.Type == combo.Skip {
 		return Move{}, ErrNotACombo
 	}
-	if g.ComboToBeat.Type != combo.None && !combo.CheckStrongerCombo(g.ComboToBeat, played) {
+	if g.ComboToBeat.Type != combo.None && !played.Beats(g.ComboToBeat) {
 		return Move{}, ErrTooWeak
 	}
 
 	p.RemovePlayedCards(picks)
 	g.ComboPlayed = played
 	g.ComboToBeat = played
-	g.PlayHistory = append(g.PlayHistory, Record{Player: p.Name, Cards: cards})
+	g.PlayHistory = append(g.PlayHistory, Record{Player: p.Name, Cards: played.Cards})
 
 	m := Move{Combo: played}
 	if len(p.Hand) == 0 {
