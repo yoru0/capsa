@@ -91,19 +91,25 @@ func TestDiscardThrees(t *testing.T) {
 	}
 }
 
-func TestRemovePlayedCards(t *testing.T) {
+func TestRemoveCards(t *testing.T) {
 	p := Player{Hand: deck.Deck{
 		{Rank: deck.Four, Suit: deck.Diamonds},
 		{Rank: deck.Five, Suit: deck.Diamonds},
 		{Rank: deck.Six, Suit: deck.Diamonds},
 		{Rank: deck.Seven, Suit: deck.Diamonds},
 	}}
-	p.RemovePlayedCards([]int{0, 2})
+	picks := []int{0, 2}
+
+	p.RemoveCards(picks)
+
 	want := deck.Deck{
 		{Rank: deck.Five, Suit: deck.Diamonds},
 		{Rank: deck.Seven, Suit: deck.Diamonds},
 	}
-	if len(p.Hand) != len(want) || p.Hand[0] != want[0] || p.Hand[1] != want[1] {
+	if !slices.Equal(p.Hand, want) {
 		t.Errorf("hand = %v, want %v", p.Hand, want)
+	}
+	if !slices.Equal(picks, []int{0, 2}) {
+		t.Errorf("RemoveCards reordered its picks to %v", picks)
 	}
 }

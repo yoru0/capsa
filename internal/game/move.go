@@ -34,7 +34,7 @@ func (g *Game) Play(picks []int) (Move, error) {
 		return Move{}, ErrTooWeak
 	}
 
-	p.RemovePlayedCards(picks)
+	p.RemoveCards(picks)
 	g.ComboPlayed = played
 	g.ComboToBeat = played
 	g.PlayHistory = append(g.PlayHistory, Record{Player: p.Name, Cards: played.Cards})

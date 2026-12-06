@@ -1,14 +1,17 @@
 package player
 
 import (
-	"sort"
+	"slices"
+
+	"github.com/yoru0/capsa/internal/deck"
 )
 
-func (p *Player) RemovePlayedCards(picks []int) {
-	sort.Sort(sort.Reverse(sort.IntSlice(picks)))
-	for _, i := range picks {
-		if i >= 0 && i < len(p.Hand) {
-			p.Hand = append(p.Hand[:i], p.Hand[i+1:]...)
+func (p *Player) RemoveCards(picks []int) {
+	var kept deck.Deck
+	for i, c := range p.Hand {
+		if !slices.Contains(picks, i) {
+			kept = append(kept, c)
 		}
 	}
+	p.Hand = kept
 }
