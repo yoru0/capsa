@@ -2,6 +2,7 @@ package game
 
 import (
 	"bufio"
+	"slices"
 	"strings"
 	"testing"
 
@@ -54,6 +55,40 @@ var noComboToBeat = combo.Combo{Type: combo.None}
 
 func singleToBeat(c deck.Card) combo.Combo {
 	return combo.Combo{Type: combo.Single, Cards: deck.Deck{c}, Power: c}
+}
+
+func TestParsePicks(t *testing.T) {
+	tests := []struct {
+		name      string
+		parts     []string
+		wantPicks []int
+		wantErr   string
+	}{
+		{"empty is skip", nil, nil, ""},
+		{"one card", []string{"2"}, []int{1}, ""},
+		{"several cards", []string{"3", "1"}, []int{2, 0}, ""},
+		{"zero", []string{"0"}, nil, "Invalid input: 0"},
+		{"past end", []string{"4"}, nil, "Invalid input: 4"},
+		{"not a number", []string{"a"}, nil, "Invalid input: a"},
+		{"duplicate", []string{"1", "1"}, nil, "Duplicate pick: 1"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			picks, err := parsePicks(tt.parts, 3)
+			if tt.wantErr != "" {
+				if err == nil || err.Error() != tt.wantErr {
+					t.Fatalf("parsePicks(%v) error = %v, want %q", tt.parts, err, tt.wantErr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("parsePicks(%v) error = %v, want none", tt.parts, err)
+			}
+			if !slices.Equal(picks, tt.wantPicks) {
+				t.Errorf("parsePicks(%v) = %v, want %v", tt.parts, picks, tt.wantPicks)
+			}
+		})
+	}
 }
 
 func assertOutputContains(t *testing.T, output string, fragments ...string) {
