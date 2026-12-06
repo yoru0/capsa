@@ -3,6 +3,8 @@ package game
 import (
 	"errors"
 	"fmt"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/yoru0/capsa/internal/combo"
@@ -20,8 +22,9 @@ func chooseMove(g *Game) (Move, bool) {
 
 		line, _ := design.Input.ReadString('\n')
 		p := g.Current()
-		picks, valid := p.ParsePicks(strings.Fields(line))
-		if !valid {
+		picks, err := parsePicks(strings.Fields(line), len(p.Hand))
+		if err != nil {
+			fmt.Println(err)
 			fmt.Printf("Please enter valid numbers between 1 and %d.\n\n", len(p.Hand))
 			continue
 		}
@@ -47,6 +50,21 @@ func chooseMove(g *Game) (Move, bool) {
 		}
 		return m, false
 	}
+}
+
+func parsePicks(parts []string, handSize int) ([]int, error) {
+	var picks []int
+	for _, part := range parts {
+		num, err := strconv.Atoi(part)
+		if err != nil || num < 1 || num > handSize {
+			return nil, fmt.Errorf("Invalid input: %s", part)
+		}
+		if slices.Contains(picks, num-1) {
+			return nil, fmt.Errorf("Duplicate pick: %d", num)
+		}
+		picks = append(picks, num-1)
+	}
+	return picks, nil
 }
 
 func errorNeedStrongerCards(toBeat combo.Combo) {

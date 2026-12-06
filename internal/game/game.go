@@ -16,19 +16,21 @@ type Game struct {
 	PlayerSkipped int
 	ComboPlayed   combo.Combo
 	ComboToBeat   combo.Combo
-	PlayHistory   deck.CardHistory
+	PlayHistory   History
 	Winners       winner.Winner
+	Threes        []deck.Deck
 }
 
 func NewGame(numPlayers int) *Game {
-	return NewGameWithPlayers(player.NewPlayers(numPlayers))
+	return NewGameWithPlayers(player.Deal(numPlayers))
 }
 
 func NewGameWithPlayers(p player.Players) *Game {
-	first := p.WhoPlaysFirst()
-	p.RemoveThree()
+	first := p.FirstToPlay()
+	threes := p.DiscardThrees()
 	return &Game{
 		Players:     p,
+		Threes:      threes,
 		CurrIndex:   first,
 		Round:       1,
 		ComboPlayed: combo.Combo{Type: combo.None},
@@ -66,7 +68,7 @@ func (g *Game) NextPlayerTurn() {
 func (g *Game) SetCurrentPlayer(name string) {
 	for i := range g.Players {
 		if g.Players[i].Name == name {
-			g.CurrIndex = g.Players[i].Id
+			g.CurrIndex = i
 			return
 		}
 	}

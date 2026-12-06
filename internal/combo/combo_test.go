@@ -34,8 +34,8 @@ func TestIsPair(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := IsPair(tt.cards); got != tt.want {
-				t.Errorf("IsPair(%v) = %v, want %v", tt.cards, got, tt.want)
+			if got := isPair(tt.cards); got != tt.want {
+				t.Errorf("isPair(%v) = %v, want %v", tt.cards, got, tt.want)
 			}
 		})
 	}
@@ -53,8 +53,8 @@ func TestIsTriple(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := IsTriple(tt.cards); got != tt.want {
-				t.Errorf("IsTriple(%v) = %v, want %v", tt.cards, got, tt.want)
+			if got := isTriple(tt.cards); got != tt.want {
+				t.Errorf("isTriple(%v) = %v, want %v", tt.cards, got, tt.want)
 			}
 		})
 	}
@@ -76,8 +76,8 @@ func TestIsStraight(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := IsStraight(tt.cards); got != tt.want {
-				t.Errorf("IsStraight(%v) = %v, want %v", tt.cards, got, tt.want)
+			if got := isStraight(tt.cards); got != tt.want {
+				t.Errorf("isStraight(%v) = %v, want %v", tt.cards, got, tt.want)
 			}
 		})
 	}
@@ -95,8 +95,8 @@ func TestIsFlush(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := IsFlush(tt.cards); got != tt.want {
-				t.Errorf("IsFlush(%v) = %v, want %v", tt.cards, got, tt.want)
+			if got := isFlush(tt.cards); got != tt.want {
+				t.Errorf("isFlush(%v) = %v, want %v", tt.cards, got, tt.want)
 			}
 		})
 	}
@@ -115,8 +115,8 @@ func TestIsFullHouse(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := IsFullHouse(tt.cards); got != tt.want {
-				t.Errorf("IsFullHouse(%v) = %v, want %v", tt.cards, got, tt.want)
+			if got := isFullHouse(tt.cards); got != tt.want {
+				t.Errorf("isFullHouse(%v) = %v, want %v", tt.cards, got, tt.want)
 			}
 		})
 	}
@@ -134,8 +134,8 @@ func TestIsFourOfAKind(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := IsFourOfAKind(tt.cards); got != tt.want {
-				t.Errorf("IsFourOfAKind(%v) = %v, want %v", tt.cards, got, tt.want)
+			if got := isFourOfAKind(tt.cards); got != tt.want {
+				t.Errorf("isFourOfAKind(%v) = %v, want %v", tt.cards, got, tt.want)
 			}
 		})
 	}
@@ -143,21 +143,21 @@ func TestIsFourOfAKind(t *testing.T) {
 
 func TestIsStraightFlush(t *testing.T) {
 	sf := d(c(deck.Five, C), c(deck.Six, C), c(deck.Seven, C), c(deck.Eight, C), c(deck.Nine, C))
-	if !IsStraightFlush(sf) {
-		t.Errorf("IsStraightFlush(%v) = false, want true", sf)
+	if !isStraightFlush(sf) {
+		t.Errorf("isStraightFlush(%v) = false, want true", sf)
 	}
 	straight := d(c(deck.Five, C), c(deck.Six, C), c(deck.Seven, C), c(deck.Eight, C), c(deck.Nine, D))
-	if IsStraightFlush(straight) {
-		t.Errorf("IsStraightFlush(%v) = true, want false", straight)
+	if isStraightFlush(straight) {
+		t.Errorf("isStraightFlush(%v) = true, want false", straight)
 	}
 }
 
-func TestCheckCombo(t *testing.T) {
+func TestNew(t *testing.T) {
 	tests := []struct {
 		name      string
 		cards     deck.Deck
 		wantValid bool
-		wantType  ComboType
+		wantType  Type
 		wantPower deck.Card
 	}{
 		{"skip", d(), true, Skip, deck.Card{}},
@@ -177,30 +177,41 @@ func TestCheckCombo(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			valid, got := CheckCombo(tt.cards)
-			if valid != tt.wantValid {
-				t.Fatalf("CheckCombo(%v) valid = %v, want %v", tt.cards, valid, tt.wantValid)
+			got, ok := New(tt.cards)
+			if ok != tt.wantValid {
+				t.Fatalf("New(%v) ok = %v, want %v", tt.cards, ok, tt.wantValid)
 			}
 			if got.Type != tt.wantType {
-				t.Errorf("CheckCombo(%v) type = %v, want %v", tt.cards, got.Type, tt.wantType)
+				t.Errorf("New(%v) type = %v, want %v", tt.cards, got.Type, tt.wantType)
 			}
-			if valid && got.Power != tt.wantPower {
-				t.Errorf("CheckCombo(%v) power = %v, want %v", tt.cards, got.Power, tt.wantPower)
+			if ok && got.Power != tt.wantPower {
+				t.Errorf("New(%v) power = %v, want %v", tt.cards, got.Power, tt.wantPower)
 			}
 		})
 	}
 }
 
+func TestNewLeavesCardsInOrder(t *testing.T) {
+	cards := d(c(deck.Nine, S), c(deck.Nine, D))
+	got, _ := New(cards)
+	if cards[0] != c(deck.Nine, S) || cards[1] != c(deck.Nine, D) {
+		t.Errorf("New reordered its input to %v", cards)
+	}
+	if got.Cards[0] != c(deck.Nine, D) || got.Cards[1] != c(deck.Nine, S) {
+		t.Errorf("New(%v).Cards = %v, want sorted by rank then suit", cards, got.Cards)
+	}
+}
+
 func mustCombo(t *testing.T, cards deck.Deck) Combo {
 	t.Helper()
-	valid, cb := CheckCombo(cards)
-	if !valid {
+	cb, ok := New(cards)
+	if !ok {
 		t.Fatalf("%v is not a valid combo", cards)
 	}
 	return cb
 }
 
-func TestCheckStrongerCombo(t *testing.T) {
+func TestBeats(t *testing.T) {
 	straightLow := d(c(deck.Four, D), c(deck.Five, C), c(deck.Six, H), c(deck.Seven, S), c(deck.Eight, D))
 	straightHigh := d(c(deck.Five, D), c(deck.Six, C), c(deck.Seven, H), c(deck.Eight, S), c(deck.Nine, D))
 	flushLow := d(c(deck.Four, H), c(deck.Seven, H), c(deck.Nine, H), c(deck.Jack, H), c(deck.King, H))
@@ -242,8 +253,8 @@ func TestCheckStrongerCombo(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			toBeat := mustCombo(t, tt.toBeat)
 			played := mustCombo(t, tt.played)
-			if got := CheckStrongerCombo(toBeat, played); got != tt.want {
-				t.Errorf("CheckStrongerCombo(%v, %v) = %v, want %v", tt.toBeat, tt.played, got, tt.want)
+			if got := played.Beats(toBeat); got != tt.want {
+				t.Errorf("%v.Beats(%v) = %v, want %v", tt.played, tt.toBeat, got, tt.want)
 			}
 		})
 	}

@@ -2,22 +2,25 @@ package game
 
 import (
 	"fmt"
+	"slices"
 
+	"github.com/yoru0/capsa/internal/deck"
 	"github.com/yoru0/capsa/internal/design"
 	"github.com/yoru0/capsa/internal/player"
 )
 
 func StartGame() {
 	g := NewGame(4)
+	printThrees(g.Players, g.Threes)
 	design.PressEnterToContinue()
-	var skipped player.SkipedPlayerName
+	var skipped []string
 
 	for !g.Over() {
 		p := g.Current()
 		design.PassTo(p.Name)
 		detailBar(*g, skipped)
 		fmt.Printf("%s [%d] ~\n", p.Name, len(p.Hand))
-		p.ShowPlayerHand()
+		printHand(p.Hand)
 		name := p.Name
 
 		m, didSkip := chooseMove(g)
@@ -45,7 +48,33 @@ func StartGame() {
 	g.Winners.ShowWinners(g.Players.Names())
 }
 
-func detailBar(g Game, sp player.SkipedPlayerName) {
+func printThrees(players player.Players, threes []deck.Deck) {
+	fmt.Println("Threes in hand ~")
+	for i, t := range threes {
+		if len(t) == 0 {
+			continue
+		}
+		marker := "    "
+		if slices.Contains(t, player.ThreeOfSpades) {
+			marker = "->  "
+		}
+		fmt.Printf("%s%s -- ", marker, players[i].Name)
+		for _, c := range t {
+			design.PrintIndividualCardWithColor(c)
+		}
+		fmt.Println()
+	}
+	fmt.Println()
+}
+
+func printHand(h deck.Deck) {
+	for i, c := range h {
+		design.PrintPlayersHandWithColor(c, i)
+	}
+	fmt.Println()
+}
+
+func detailBar(g Game, sp []string) {
 	fmt.Println("──────────────────────────────────────────────────────────────────────────────────────────────────")
 	fmt.Printf("Round: %-15d Skips: %d ", g.Round, g.PlayerSkipped)
 
@@ -62,8 +91,23 @@ func detailBar(g Game, sp player.SkipedPlayerName) {
 
 	fmt.Println()
 	if len(g.PlayHistory) > 0 {
-		g.PlayHistory.ShowHistory()
+		printHistory(g.PlayHistory)
 	}
 
 	fmt.Printf("──────────────────────────────────────────────────────────────────────────────────────────────────\n\n")
+}
+
+func printHistory(h History) {
+	fmt.Println("\nHistory:")
+	for i, r := range h {
+		marker := "    "
+		if i == len(h)-1 {
+			marker = "->  "
+		}
+		fmt.Printf("%s%s -- ", marker, r.Player)
+		for _, c := range r.Cards {
+			design.PrintIndividualCardWithColor(c)
+		}
+		fmt.Println()
+	}
 }
