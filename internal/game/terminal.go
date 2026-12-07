@@ -41,7 +41,7 @@ func StartGame() {
 
 		design.PressEnterToContinue()
 
-		if didSkip && g.skips() == 0 {
+		if didSkip && g.Skips() == 0 {
 			skipped = nil
 		}
 	}
@@ -76,7 +76,7 @@ func printHand(h deck.Deck) {
 
 func detailBar(g Game, sp []string) {
 	fmt.Println("──────────────────────────────────────────────────────────────────────────────────────────────────")
-	fmt.Printf("Round: %-15d Skips: %d ", g.round, g.skips())
+	fmt.Printf("Round: %-15d Skips: %d ", g.round, g.Skips())
 
 	if len(sp) > 0 {
 		fmt.Print("[")

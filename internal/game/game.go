@@ -41,16 +41,6 @@ func (g *Game) activePlayers() int {
 	return len(g.players) - len(g.finished)
 }
 
-func (g *Game) skips() int {
-	n := 0
-	for _, s := range g.skipped {
-		if s {
-			n++
-		}
-	}
-	return n
-}
-
 func (g *Game) advance() {
 	g.current = (g.current + 1) % len(g.players)
 }

@@ -63,7 +63,7 @@ func (g *Game) endTurn() {
 		return
 	}
 	g.advance()
-	if g.skips() >= g.activePlayers()-1 {
+	if g.Skips() >= g.activePlayers()-1 {
 		leader := g.history[len(g.history)-1].Player
 		g.startNewRound()
 		g.setCurrent(leader)
