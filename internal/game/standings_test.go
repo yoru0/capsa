@@ -35,7 +35,7 @@ func TestLastPlace(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			g := &Game{Players: namedPlayers(tt.players...), finished: tt.finished}
+			g := &Game{players: namedPlayers(tt.players...), finished: tt.finished}
 			if got := g.lastPlace(); got != tt.want {
 				t.Errorf("lastPlace() = %q, want %q", got, tt.want)
 			}
@@ -45,7 +45,7 @@ func TestLastPlace(t *testing.T) {
 
 func TestStandingsListsFinishingOrderThenLoser(t *testing.T) {
 	g := &Game{
-		Players:  namedPlayers("Player 1", "Player 2", "Player 3", "Player 4"),
+		players:  namedPlayers("Player 1", "Player 2", "Player 3", "Player 4"),
 		finished: []string{"Player 2", "Player 4", "Player 1"},
 	}
 	got := g.Standings()

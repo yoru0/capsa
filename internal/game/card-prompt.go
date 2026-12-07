@@ -13,7 +13,7 @@ import (
 
 func chooseMove(g *Game) (Move, bool) {
 	for {
-		if g.ComboToBeat.Type == combo.None {
+		if g.comboToBeat.Type == combo.None {
 			fmt.Println("Choose your cards to play (can't skip this turn).")
 		} else {
 			fmt.Println("Choose your cards to play or press `Enter` to skip.")
@@ -21,7 +21,7 @@ func chooseMove(g *Game) (Move, bool) {
 		fmt.Print("> ")
 
 		line, _ := design.Input.ReadString('\n')
-		p := g.Current()
+		p := g.currentPlayer()
 		picks, err := parsePicks(strings.Fields(line), len(p.Hand))
 		if err != nil {
 			fmt.Println(err)
@@ -37,7 +37,7 @@ func chooseMove(g *Game) (Move, bool) {
 			return Move{}, true
 		}
 
-		toBeat := g.ComboToBeat
+		toBeat := g.comboToBeat
 		m, err := g.Play(picks)
 		switch {
 		case errors.Is(err, ErrNotACombo):

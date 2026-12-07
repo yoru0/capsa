@@ -7,7 +7,7 @@ func (g *Game) Standings() []string {
 }
 
 func (g *Game) lastPlace() string {
-	for _, name := range g.Players.Names() {
+	for _, name := range g.players.Names() {
 		if !slices.Contains(g.finished, name) {
 			return name
 		}

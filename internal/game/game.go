@@ -1,102 +1,65 @@
 package game
 
 import (
-	"fmt"
-
 	"github.com/yoru0/capsa/internal/combo"
 	"github.com/yoru0/capsa/internal/deck"
 	"github.com/yoru0/capsa/internal/player"
 )
 
 type Game struct {
-	Players       player.Players
-	CurrIndex     int
-	Round         int
-	PlayerSkipped int
-	ComboPlayed   combo.Combo
-	ComboToBeat   combo.Combo
-	PlayHistory   History
-	Threes        []deck.Deck
-	finished      []string
+	players     player.Players
+	current     int
+	round       int
+	skipped     []bool
+	comboToBeat combo.Combo
+	history     History
+	threes      []deck.Deck
+	finished    []string
 }
 
-func NewGame(numPlayers int) *Game {
-	return NewGameWithPlayers(player.Deal(numPlayers))
-}
-
-func NewGameWithPlayers(p player.Players) *Game {
+func New(p player.Players) *Game {
 	first := p.FirstToPlay()
 	threes := p.DiscardThrees()
 	return &Game{
-		Players:     p,
-		Threes:      threes,
-		CurrIndex:   first,
-		Round:       1,
-		ComboPlayed: combo.Combo{Type: combo.None},
-		ComboToBeat: combo.Combo{Type: combo.None},
+		players: p,
+		threes:  threes,
+		current: first,
+		round:   1,
+		skipped: make([]bool, len(p)),
 	}
-}
-
-func (g *Game) Current() *player.Player {
-	return &g.Players[g.CurrIndex]
-}
-
-func (g *Game) activePlayers() int {
-	return len(g.Players) - len(g.finished)
 }
 
 func (g *Game) Over() bool {
 	return g.activePlayers() <= 1
 }
 
-func (g *Game) ResetPlayerSkips() {
-	for i := range g.Players {
-		g.Players[i].Skip = false
+func (g *Game) currentPlayer() *player.Player {
+	return &g.players[g.current]
+}
+
+func (g *Game) activePlayers() int {
+	return len(g.players) - len(g.finished)
+}
+
+func (g *Game) skips() int {
+	n := 0
+	for _, s := range g.skipped {
+		if s {
+			n++
+		}
 	}
-	g.PlayerSkipped = 0
+	return n
 }
 
-func (g *Game) ResetLastCombo() {
-	g.ComboToBeat.Type = combo.None
+func (g *Game) advance() {
+	g.current = (g.current + 1) % len(g.players)
 }
 
-func (g *Game) NextPlayerTurn() {
-	g.CurrIndex = (g.CurrIndex + 1) % len(g.Players)
-}
-
-func (g *Game) SetCurrentPlayer(name string) {
-	for i := range g.Players {
-		if g.Players[i].Name == name {
-			g.CurrIndex = i
+func (g *Game) setCurrent(name string) {
+	for i := range g.players {
+		if g.players[i].Name == name {
+			g.current = i
 			return
 		}
 	}
-}
-
-func (g Game) CheckGameDetails(idx int) {
-	fmt.Printf("{\n")
-	fmt.Printf("  \"Player\": {\n")
-	fmt.Printf("    \"Name\": \"%s\",\n", g.Players[idx].Name)
-	fmt.Printf("    \"Hand\": %v,\n", g.Players[idx].Hand)
-	fmt.Printf("    \"Skip\": %v\n", g.Players[idx].Skip)
-	fmt.Printf("  },\n")
-
-	fmt.Printf("  \"CurrIndex\": %d,\n", g.CurrIndex)
-	fmt.Printf("  \"Round\": %d,\n", g.Round)
-	fmt.Printf("  \"PlayerSkipped\": %d,\n", g.PlayerSkipped)
-
-	fmt.Printf("  \"ComboPlayed\": {\n")
-	fmt.Printf("    \"Type\": \"%v\",\n", g.ComboPlayed.Type)
-	fmt.Printf("    \"Cards\": %v,\n", g.ComboPlayed.Cards)
-	fmt.Printf("    \"Power\": %v\n", g.ComboPlayed.Power)
-	fmt.Printf("  },\n")
-
-	fmt.Printf("  \"ComboToBeat\": {\n")
-	fmt.Printf("    \"Type\": \"%v\",\n", g.ComboToBeat.Type)
-	fmt.Printf("    \"Cards\": %v,\n", g.ComboToBeat.Cards)
-	fmt.Printf("    \"Power\": %v\n", g.ComboToBeat.Power)
-	fmt.Printf("  },\n")
-
-	fmt.Printf("  \"PlayHistory\": %v\n", g.PlayHistory)
-	fmt.Printf("}\n")
 }

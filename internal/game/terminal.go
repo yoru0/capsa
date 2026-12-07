@@ -10,13 +10,13 @@ import (
 )
 
 func StartGame() {
-	g := NewGame(4)
-	printThrees(g.Players, g.Threes)
+	g := New(player.Deal(4))
+	printThrees(g.players, g.threes)
 	design.PressEnterToContinue()
 	var skipped []string
 
 	for !g.Over() {
-		p := g.Current()
+		p := g.currentPlayer()
 		design.PassTo(p.Name)
 		detailBar(*g, skipped)
 		fmt.Printf("%s [%d] ~\n", p.Name, len(p.Hand))
@@ -41,7 +41,7 @@ func StartGame() {
 
 		design.PressEnterToContinue()
 
-		if didSkip && g.PlayerSkipped == 0 {
+		if didSkip && g.skips() == 0 {
 			skipped = nil
 		}
 	}
@@ -76,7 +76,7 @@ func printHand(h deck.Deck) {
 
 func detailBar(g Game, sp []string) {
 	fmt.Println("──────────────────────────────────────────────────────────────────────────────────────────────────")
-	fmt.Printf("Round: %-15d Skips: %d ", g.Round, g.PlayerSkipped)
+	fmt.Printf("Round: %-15d Skips: %d ", g.round, g.skips())
 
 	if len(sp) > 0 {
 		fmt.Print("[")
@@ -90,8 +90,8 @@ func detailBar(g Game, sp []string) {
 	}
 
 	fmt.Println()
-	if len(g.PlayHistory) > 0 {
-		printHistory(g.PlayHistory)
+	if len(g.history) > 0 {
+		printHistory(g.history)
 	}
 
 	fmt.Printf("──────────────────────────────────────────────────────────────────────────────────────────────────\n\n")

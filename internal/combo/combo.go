@@ -10,7 +10,6 @@ type Type int
 
 const (
 	None Type = iota
-	Skip
 	Single
 	Pair
 	Triple
@@ -25,8 +24,6 @@ func (t Type) String() string {
 	switch t {
 	case None:
 		return "None"
-	case Skip:
-		return "Skip"
 	case Single:
 		return "Single"
 	case Pair:
@@ -60,7 +57,7 @@ func New(cards deck.Deck) (Combo, bool) {
 
 	switch len(cards) {
 	case 0:
-		return Combo{Type: Skip, Cards: cards}, true
+		return Combo{}, false
 	case 1:
 		return Combo{Type: Single, Cards: cards, Power: cards[0]}, true
 	case 2:

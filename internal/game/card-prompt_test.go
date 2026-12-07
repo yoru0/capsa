@@ -22,16 +22,17 @@ type promptResult struct {
 func chooseWithInput(t *testing.T, h deck.Deck, toBeat combo.Combo, input string) promptResult {
 	t.Helper()
 	g := &Game{
-		Players: player.Players{
+		players: player.Players{
 			{Name: "Player 1", Hand: h},
 			{Name: "Player 2", Hand: hand(cd(deck.Two, deck.Spades))},
 			{Name: "Player 3", Hand: hand(cd(deck.Two, deck.Hearts))},
 		},
-		Round:       1,
-		ComboToBeat: toBeat,
+		round:       1,
+		skipped:     make([]bool, 3),
+		comboToBeat: toBeat,
 	}
 	if toBeat.Type != combo.None {
-		g.PlayHistory = History{{Player: "Player 3", Cards: toBeat.Cards}}
+		g.history = History{{Player: "Player 3", Cards: toBeat.Cards}}
 	}
 
 	savedInput := design.Input
@@ -102,7 +103,7 @@ func assertOutputContains(t *testing.T, output string, fragments ...string) {
 
 func assertHand(t *testing.T, g *Game, want ...deck.Card) {
 	t.Helper()
-	got := g.Players[0].Hand
+	got := g.players[0].Hand
 	if len(got) != len(want) {
 		t.Fatalf("hand = %v, want %v", got, want)
 	}

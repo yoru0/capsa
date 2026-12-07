@@ -9,7 +9,6 @@ import (
 type Player struct {
 	Name string
 	Hand deck.Deck
-	Skip bool
 }
 
 type Players []Player

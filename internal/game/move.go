@@ -20,24 +20,23 @@ type Move struct {
 }
 
 func (g *Game) Play(picks []int) (Move, error) {
-	p := g.Current()
+	p := g.currentPlayer()
 	var cards deck.Deck
 	for _, i := range picks {
 		cards = append(cards, p.Hand[i])
 	}
 
 	played, ok := combo.New(cards)
-	if !ok || played.Type == combo.Skip {
+	if !ok {
 		return Move{}, ErrNotACombo
 	}
-	if g.ComboToBeat.Type != combo.None && !played.Beats(g.ComboToBeat) {
+	if g.comboToBeat.Type != combo.None && !played.Beats(g.comboToBeat) {
 		return Move{}, ErrTooWeak
 	}
 
 	p.RemoveCards(picks)
-	g.ComboPlayed = played
-	g.ComboToBeat = played
-	g.PlayHistory = append(g.PlayHistory, Record{Player: p.Name, Cards: played.Cards})
+	g.comboToBeat = played
+	g.history = append(g.history, Record{Player: p.Name, Cards: played.Cards})
 
 	m := Move{Combo: played}
 	if len(p.Hand) == 0 {
@@ -51,12 +50,10 @@ func (g *Game) Play(picks []int) (Move, error) {
 }
 
 func (g *Game) Skip() error {
-	if g.ComboToBeat.Type == combo.None {
+	if g.comboToBeat.Type == combo.None {
 		return ErrCannotSkip
 	}
-	g.ComboPlayed = combo.Combo{Type: combo.Skip}
-	g.Current().Skip = true
-	g.PlayerSkipped++
+	g.skipped[g.current] = true
 	g.endTurn()
 	return nil
 }
@@ -65,20 +62,20 @@ func (g *Game) endTurn() {
 	if g.Over() {
 		return
 	}
-	g.NextPlayerTurn()
-	if g.PlayerSkipped >= g.activePlayers()-1 {
-		leader := g.PlayHistory[len(g.PlayHistory)-1].Player
+	g.advance()
+	if g.skips() >= g.activePlayers()-1 {
+		leader := g.history[len(g.history)-1].Player
 		g.startNewRound()
-		g.SetCurrentPlayer(leader)
+		g.setCurrent(leader)
 	}
-	for g.Current().Skip || len(g.Current().Hand) == 0 {
-		g.NextPlayerTurn()
+	for g.skipped[g.current] || len(g.currentPlayer().Hand) == 0 {
+		g.advance()
 	}
 }
 
 func (g *Game) startNewRound() {
-	g.Round++
-	g.ResetPlayerSkips()
-	g.ResetLastCombo()
-	g.PlayHistory = nil
+	g.round++
+	g.skipped = make([]bool, len(g.players))
+	g.comboToBeat = combo.Combo{}
+	g.history = nil
 }
