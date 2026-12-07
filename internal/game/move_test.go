@@ -26,9 +26,7 @@ func newTestGame(t *testing.T, hands ...deck.Deck) *Game {
 	for i, h := range hands {
 		players[i] = player.Player{Name: fmt.Sprintf("Player %d", i+1), Hand: h}
 	}
-	var g *Game
-	captureStdout(t, func() { g = New(players) })
-	return g
+	return New(players)
 }
 
 func playCards(t *testing.T, g *Game, cards ...deck.Card) (Move, error) {
@@ -47,10 +45,7 @@ func playCards(t *testing.T, g *Game, cards ...deck.Card) (Move, error) {
 			t.Fatalf("%s does not hold %v: %v", g.currentPlayer().Name, want, g.currentPlayer().Hand)
 		}
 	}
-	var m Move
-	var err error
-	captureStdout(t, func() { m, err = g.Play(picks) })
-	return m, err
+	return g.Play(picks)
 }
 
 func mustPlay(t *testing.T, g *Game, cards ...deck.Card) Move {

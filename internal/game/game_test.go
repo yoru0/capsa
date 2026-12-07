@@ -1,8 +1,6 @@
 package game
 
 import (
-	"io"
-	"os"
 	"testing"
 
 	"github.com/yoru0/capsa/internal/deck"
@@ -24,22 +22,4 @@ func TestNewKeepsDiscardedThrees(t *testing.T) {
 	if len(g.players[1].Hand) != 1 {
 		t.Errorf("Player 2 hand = %v, want only 5♥", g.players[1].Hand)
 	}
-}
-
-func captureStdout(t *testing.T, f func()) string {
-	t.Helper()
-	r, w, err := os.Pipe()
-	if err != nil {
-		t.Fatal(err)
-	}
-	orig := os.Stdout
-	os.Stdout = w
-	f()
-	os.Stdout = orig
-	w.Close()
-	out, err := io.ReadAll(r)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(out)
 }

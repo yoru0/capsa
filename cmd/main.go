@@ -1,11 +1,11 @@
 package main
 
 import (
-	"github.com/yoru0/capsa/internal/menu"
+	"os"
+
+	"github.com/yoru0/capsa/internal/terminal"
 )
 
 func main() {
-
-	menu.MainMenu()
-
+	terminal.Run(os.Stdin, os.Stdout)
 }
