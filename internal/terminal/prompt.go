@@ -21,7 +21,7 @@ func (u *ui) chooseMove(g *game.Game) (game.Move, bool) {
 		}
 		fmt.Fprint(u.out, "> ")
 
-		line, _ := u.in.ReadString('\n')
+		line, _ := u.readLine()
 		handSize := len(g.Current().Hand)
 		picks, err := parsePicks(strings.Fields(line), handSize)
 		if err != nil {

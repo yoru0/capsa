@@ -14,8 +14,8 @@ func (u *ui) menu() {
 		fmt.Fprintln(u.out, "2. Exit")
 		fmt.Fprint(u.out, ">> ")
 
-		line, err := u.in.ReadString('\n')
-		if err != nil && line == "" {
+		line, err := u.readLine()
+		if err != nil {
 			return
 		}
 
