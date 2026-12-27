@@ -11,7 +11,7 @@ import (
 	"github.com/yoru0/capsa/internal/game"
 )
 
-func (u *ui) chooseMove(g *game.Game) (game.Move, bool) {
+func (u *ui) chooseMove(g *game.Game) (game.Move, bool, error) {
 	for {
 		toBeat := g.ComboToBeat()
 		if toBeat.Type == combo.None {
@@ -21,7 +21,10 @@ func (u *ui) chooseMove(g *game.Game) (game.Move, bool) {
 		}
 		fmt.Fprint(u.out, "> ")
 
-		line, _ := u.readLine()
+		line, err := u.readLine()
+		if err != nil {
+			return game.Move{}, false, err
+		}
 		handSize := len(g.Current().Hand)
 		picks, err := parsePicks(strings.Fields(line), handSize)
 		if err != nil {
@@ -35,7 +38,7 @@ func (u *ui) chooseMove(g *game.Game) (game.Move, bool) {
 				fmt.Fprintf(u.out, "You can't skip this turn.\n\n")
 				continue
 			}
-			return game.Move{}, true
+			return game.Move{}, true, nil
 		}
 
 		m, err := g.Play(picks)
@@ -48,7 +51,7 @@ func (u *ui) chooseMove(g *game.Game) (game.Move, bool) {
 			fmt.Fprintln(u.out)
 			continue
 		}
-		return m, false
+		return m, false, nil
 	}
 }
 

@@ -11,20 +11,27 @@ import (
 
 const rule = "──────────────────────────────────────────────────────────────────────────────────────────────────"
 
-func (u *ui) play() {
+func (u *ui) play() error {
 	g := game.New(player.Deal(4))
 	u.printThrees(g.Players(), g.Threes())
-	u.pressEnterToContinue()
+	if err := u.pressEnterToContinue(); err != nil {
+		return err
+	}
 	var skipped []string
 
 	for !g.Over() {
 		p := g.Current()
-		u.passTo(p.Name)
+		if err := u.passTo(p.Name); err != nil {
+			return err
+		}
 		u.detailBar(g, skipped)
 		fmt.Fprintf(u.out, "%s [%d] ~\n", p.Name, len(p.Hand))
 		u.printHand(p.Hand)
 
-		m, didSkip := u.chooseMove(g)
+		m, didSkip, err := u.chooseMove(g)
+		if err != nil {
+			return err
+		}
 		if didSkip {
 			skipped = append(skipped, p.Name)
 			fmt.Fprintf(u.out, "You skipped.\n\n")
@@ -38,13 +45,16 @@ func (u *ui) play() {
 			fmt.Fprintf(u.out, "You win! Position: %d\n\n", m.Position)
 		}
 
-		u.pressEnterToContinue()
+		if err := u.pressEnterToContinue(); err != nil {
+			return err
+		}
 
 		if didSkip && g.Skips() == 0 {
 			skipped = nil
 		}
 	}
 	u.printStandings(g.Standings())
+	return nil
 }
 
 func (u *ui) printThrees(names []string, threes []deck.Deck) {

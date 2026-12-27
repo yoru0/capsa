@@ -28,7 +28,10 @@ func (u *ui) menu() {
 		switch input {
 		case 1:
 			u.loadingBar("Starting game", 4)
-			u.play()
+			if err := u.play(); err != nil {
+				fmt.Fprintln(u.out, "\nInput closed. Game ended.")
+				return
+			}
 			continue
 		case 2:
 			u.loadingBar("Exiting.", 2)

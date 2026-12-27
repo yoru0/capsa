@@ -15,6 +15,7 @@ type promptResult struct {
 	move    game.Move
 	skipped bool
 	output  string
+	err     error
 }
 
 func leadingGame(h deck.Deck) *game.Game {
@@ -41,7 +42,7 @@ func followingGame(t *testing.T, h deck.Deck, toBeat deck.Card) *game.Game {
 func chooseWithInput(g *game.Game, input string) promptResult {
 	u, out := newTestUI(input)
 	var res promptResult
-	res.move, res.skipped = u.chooseMove(g)
+	res.move, res.skipped, res.err = u.chooseMove(g)
 	res.output = out.String()
 	return res
 }
@@ -56,6 +57,9 @@ func threeCardHand() deck.Deck {
 
 func assertPlayed(t *testing.T, res promptResult, want ...deck.Card) {
 	t.Helper()
+	if res.err != nil {
+		t.Fatalf("error = %v, want %v played", res.err, want)
+	}
 	if res.skipped {
 		t.Fatalf("skipped, want %v played", want)
 	}
