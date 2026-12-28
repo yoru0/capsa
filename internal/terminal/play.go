@@ -53,7 +53,7 @@ func (u *ui) play() error {
 			skipped = nil
 		}
 	}
-	u.printStandings(g.Standings())
+	u.printStandings(g.Players(), g.Standings())
 	return nil
 }
 
@@ -91,30 +91,30 @@ func (u *ui) detailBar(g *game.Game, skipped []string) {
 
 	fmt.Fprintln(u.out)
 	if h := g.History(); len(h) > 0 {
-		u.printHistory(h)
+		u.printHistory(g.Players(), h)
 	}
 
 	fmt.Fprintf(u.out, "%s\n\n", rule)
 }
 
-func (u *ui) printHistory(h game.History) {
+func (u *ui) printHistory(names []string, h game.History) {
 	fmt.Fprintln(u.out, "\nHistory:")
 	for i, r := range h {
 		marker := "    "
 		if i == len(h)-1 {
 			marker = "->  "
 		}
-		fmt.Fprintf(u.out, "%s%s -- ", marker, r.Player)
+		fmt.Fprintf(u.out, "%s%s -- ", marker, names[r.Seat])
 		u.printCards(r.Cards)
 		fmt.Fprintln(u.out)
 	}
 }
 
-func (u *ui) printStandings(standings []string) {
+func (u *ui) printStandings(names []string, standings []int) {
 	fmt.Fprintln(u.out, rule)
 	fmt.Fprintln(u.out, "Winners:")
-	for i, name := range standings {
-		fmt.Fprintf(u.out, "%d. %s\n", i+1, name)
+	for i, seat := range standings {
+		fmt.Fprintf(u.out, "%d. %s\n", i+1, names[seat])
 	}
 	fmt.Fprintf(u.out, "%s\n\n", rule)
 }

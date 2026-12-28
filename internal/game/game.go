@@ -14,7 +14,7 @@ type Game struct {
 	comboToBeat combo.Combo
 	history     History
 	threes      []deck.Deck
-	finished    []string
+	finished    []int
 }
 
 func New(p player.Players) *Game {
@@ -43,13 +43,4 @@ func (g *Game) activePlayers() int {
 
 func (g *Game) advance() {
 	g.current = (g.current + 1) % len(g.players)
-}
-
-func (g *Game) setCurrent(name string) {
-	for i := range g.players {
-		if g.players[i].Name == name {
-			g.current = i
-			return
-		}
-	}
 }

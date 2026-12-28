@@ -36,11 +36,11 @@ func (g *Game) Play(picks []int) (Move, error) {
 
 	p.RemoveCards(picks)
 	g.comboToBeat = played
-	g.history = append(g.history, Record{Player: p.Name, Cards: played.Cards})
+	g.history = append(g.history, Record{Seat: g.current, Cards: played.Cards})
 
 	m := Move{Combo: played}
 	if len(p.Hand) == 0 {
-		g.finished = append(g.finished, p.Name)
+		g.finished = append(g.finished, g.current)
 		g.startNewRound()
 		m.WentOut = true
 		m.Position = len(g.finished)
@@ -64,9 +64,9 @@ func (g *Game) endTurn() {
 	}
 	g.advance()
 	if g.Skips() >= g.activePlayers()-1 {
-		leader := g.history[len(g.history)-1].Player
+		leader := g.history[len(g.history)-1].Seat
 		g.startNewRound()
-		g.setCurrent(leader)
+		g.current = leader
 	}
 	for g.skipped[g.current] || len(g.currentPlayer().Hand) == 0 {
 		g.advance()

@@ -2,15 +2,15 @@ package game
 
 import "slices"
 
-func (g *Game) Standings() []string {
+func (g *Game) Standings() []int {
 	return append(slices.Clone(g.finished), g.lastPlace())
 }
 
-func (g *Game) lastPlace() string {
-	for _, name := range g.players.Names() {
-		if !slices.Contains(g.finished, name) {
-			return name
+func (g *Game) lastPlace() int {
+	for seat := range g.players {
+		if !slices.Contains(g.finished, seat) {
+			return seat
 		}
 	}
-	return ""
+	return -1
 }

@@ -10,34 +10,28 @@ import (
 func TestLastPlace(t *testing.T) {
 	tests := []struct {
 		name     string
-		players  []string
-		finished []string
-		want     string
+		players  int
+		finished []int
+		want     int
 	}{
 		{
 			name:     "four players",
-			players:  []string{"Player 1", "Player 2", "Player 3", "Player 4"},
-			finished: []string{"Player 2", "Player 4", "Player 1"},
-			want:     "Player 3",
+			players:  4,
+			finished: []int{1, 3, 0},
+			want:     2,
 		},
 		{
 			name:     "three players",
-			players:  []string{"Player 1", "Player 2", "Player 3"},
-			finished: []string{"Player 1", "Player 2"},
-			want:     "Player 3",
-		},
-		{
-			name:     "custom names",
-			players:  []string{"Alice", "Bob", "Carol", "Dave"},
-			finished: []string{"Alice", "Carol", "Dave"},
-			want:     "Bob",
+			players:  3,
+			finished: []int{0, 1},
+			want:     2,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			g := &Game{players: namedPlayers(tt.players...), finished: tt.finished}
+			g := &Game{players: make(player.Players, tt.players), finished: tt.finished}
 			if got := g.lastPlace(); got != tt.want {
-				t.Errorf("lastPlace() = %q, want %q", got, tt.want)
+				t.Errorf("lastPlace() = %d, want %d", got, tt.want)
 			}
 		})
 	}
@@ -45,20 +39,12 @@ func TestLastPlace(t *testing.T) {
 
 func TestStandingsListsFinishingOrderThenLoser(t *testing.T) {
 	g := &Game{
-		players:  namedPlayers("Player 1", "Player 2", "Player 3", "Player 4"),
-		finished: []string{"Player 2", "Player 4", "Player 1"},
+		players:  make(player.Players, 4),
+		finished: []int{1, 3, 0},
 	}
 	got := g.Standings()
-	want := []string{"Player 2", "Player 4", "Player 1", "Player 3"}
+	want := []int{1, 3, 0, 2}
 	if !slices.Equal(got, want) {
 		t.Errorf("Standings() = %v, want %v", got, want)
 	}
-}
-
-func namedPlayers(names ...string) player.Players {
-	players := make(player.Players, len(names))
-	for i, name := range names {
-		players[i] = player.Player{Name: name}
-	}
-	return players
 }

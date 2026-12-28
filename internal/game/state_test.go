@@ -50,7 +50,7 @@ func TestStateAfterPlayAndSkip(t *testing.T) {
 		t.Errorf("ComboToBeat() power = %v, want 4♦", got)
 	}
 	h := g.History()
-	if len(h) != 1 || h[0].Player != "Player 1" {
+	if len(h) != 1 || h[0].Seat != 0 {
 		t.Errorf("History() = %v, want the 4♦ played by Player 1", h)
 	}
 }
@@ -67,8 +67,8 @@ func TestStateReturnsCopies(t *testing.T) {
 	}
 
 	h := g.History()
-	h[0].Player = "Mallory"
-	if g.History()[0].Player != "Player 1" {
+	h[0].Seat = 2
+	if g.History()[0].Seat != 0 {
 		t.Errorf("changing History() changed the game")
 	}
 

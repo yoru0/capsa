@@ -138,7 +138,7 @@ func TestLeaderPlaysAnyCombo(t *testing.T) {
 	if len(g.players[0].Hand) != 1 {
 		t.Errorf("Player 1 hand = %v, want one card left", g.players[0].Hand)
 	}
-	if len(g.history) != 1 || g.history[0].Player != "Player 1" {
+	if len(g.history) != 1 || g.history[0].Seat != 0 {
 		t.Errorf("history = %v, want the pair played by Player 1", g.history)
 	}
 }
@@ -332,7 +332,7 @@ func TestGameEndsWithOnePlayerLeft(t *testing.T) {
 		t.Fatalf("game not over with one player holding cards")
 	}
 	got := g.Standings()
-	want := []string{"Player 2", "Player 4", "Player 1", "Player 3"}
+	want := []int{1, 3, 0, 2}
 	if fmt.Sprint(got) != fmt.Sprint(want) {
 		t.Errorf("Standings() = %v, want %v", got, want)
 	}
