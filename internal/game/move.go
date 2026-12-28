@@ -2,15 +2,17 @@ package game
 
 import (
 	"errors"
+	"slices"
 
 	"github.com/yoru0/capsa/internal/combo"
 	"github.com/yoru0/capsa/internal/deck"
 )
 
 var (
-	ErrNotACombo  = errors.New("not a playable combo")
-	ErrCannotSkip = errors.New("the round leader cannot skip")
-	ErrTooWeak    = errors.New("combo does not beat the combo to beat")
+	ErrInvalidPick = errors.New("invalid pick")
+	ErrNotACombo   = errors.New("not a playable combo")
+	ErrCannotSkip  = errors.New("the round leader cannot skip")
+	ErrTooWeak     = errors.New("combo does not beat the combo to beat")
 )
 
 type Move struct {
@@ -21,6 +23,9 @@ type Move struct {
 
 func (g *Game) Play(picks []int) (Move, error) {
 	p := g.currentPlayer()
+	if !validPicks(picks, len(p.Hand)) {
+		return Move{}, ErrInvalidPick
+	}
 	var cards deck.Deck
 	for _, i := range picks {
 		cards = append(cards, p.Hand[i])
@@ -56,6 +61,15 @@ func (g *Game) Skip() error {
 	g.skipped[g.current] = true
 	g.endTurn()
 	return nil
+}
+
+func validPicks(picks []int, handSize int) bool {
+	for i, pick := range picks {
+		if pick < 0 || pick >= handSize || slices.Contains(picks[:i], pick) {
+			return false
+		}
+	}
+	return true
 }
 
 func (g *Game) endTurn() {
