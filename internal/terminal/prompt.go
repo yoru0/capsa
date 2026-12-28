@@ -11,10 +11,9 @@ import (
 	"github.com/yoru0/capsa/internal/game"
 )
 
-func (u *ui) chooseMove(g *game.Game) (game.Move, bool, error) {
+func (u *ui) chooseMove(g *game.Game, v game.View) (game.Move, bool, error) {
 	for {
-		toBeat := g.ComboToBeat()
-		if toBeat.Type == combo.None {
+		if v.ComboToBeat.Type == combo.None {
 			fmt.Fprintln(u.out, "Choose your cards to play (can't skip this turn).")
 		} else {
 			fmt.Fprintln(u.out, "Choose your cards to play or press `Enter` to skip.")
@@ -25,11 +24,10 @@ func (u *ui) chooseMove(g *game.Game) (game.Move, bool, error) {
 		if err != nil {
 			return game.Move{}, false, err
 		}
-		handSize := len(g.Current().Hand)
-		picks, err := parsePicks(strings.Fields(line), handSize)
+		picks, err := parsePicks(strings.Fields(line), len(v.Hand))
 		if err != nil {
 			fmt.Fprintln(u.out, err)
-			fmt.Fprintf(u.out, "Please enter valid numbers between 1 and %d.\n\n", handSize)
+			fmt.Fprintf(u.out, "Please enter valid numbers between 1 and %d.\n\n", len(v.Hand))
 			continue
 		}
 
@@ -47,7 +45,7 @@ func (u *ui) chooseMove(g *game.Game) (game.Move, bool, error) {
 			fmt.Fprintf(u.out, "Not a playable combo.\n\n")
 			continue
 		case errors.Is(err, game.ErrTooWeak):
-			u.needStrongerCards(toBeat)
+			u.needStrongerCards(v.ComboToBeat)
 			fmt.Fprintln(u.out)
 			continue
 		}

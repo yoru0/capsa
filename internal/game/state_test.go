@@ -32,9 +32,8 @@ func TestStateAtStart(t *testing.T) {
 	if len(threes) != 2 || !slices.Equal(threes[0], hand(cd(deck.Three, deck.Hearts))) || !slices.Equal(threes[1], hand(threeOfSpades)) {
 		t.Errorf("Threes() = %v, want [[3♥] [3♠]]", threes)
 	}
-	cur := g.Current()
-	if cur.Name != "Player 2" || !slices.Equal(cur.Hand, hand(cd(deck.Five, deck.Spades))) {
-		t.Errorf("Current() = %+v, want Player 2 holding 5♠", cur)
+	if got := g.Current(); got != 1 {
+		t.Errorf("Current() = %d, want 1", got)
 	}
 }
 
@@ -55,16 +54,15 @@ func TestStateAfterPlayAndSkip(t *testing.T) {
 	}
 }
 
+func TestCurrentIsNobodyWhenTheGameIsOver(t *testing.T) {
+	if got := finishedGame(t).Current(); got != -1 {
+		t.Errorf("Current() = %d, want -1", got)
+	}
+}
+
 func TestStateReturnsCopies(t *testing.T) {
 	g := fourSinglesGame(t)
 	mustPlay(t, g, cd(deck.Four, deck.Diamonds))
-
-	cur := g.Current()
-	cur.Hand[0] = cd(deck.Two, deck.Spades)
-	cur.Name = "Mallory"
-	if again := g.Current(); again.Name != "Player 2" || again.Hand[0] != cd(deck.Five, deck.Diamonds) {
-		t.Errorf("changing Current() changed the game: %+v", again)
-	}
 
 	h := g.History()
 	h[0].Seat = 2

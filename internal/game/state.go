@@ -5,7 +5,6 @@ import (
 
 	"github.com/yoru0/capsa/internal/combo"
 	"github.com/yoru0/capsa/internal/deck"
-	"github.com/yoru0/capsa/internal/player"
 )
 
 func (g *Game) Round() int {
@@ -36,10 +35,11 @@ func (g *Game) History() History {
 	return h
 }
 
-func (g *Game) Current() player.Player {
-	p := *g.currentPlayer()
-	p.Hand = slices.Clone(p.Hand)
-	return p
+func (g *Game) Current() int {
+	if g.Over() {
+		return -1
+	}
+	return g.current
 }
 
 func (g *Game) Players() []string {

@@ -28,11 +28,11 @@ type PlayerView struct {
 }
 
 func (g *Game) View(seat int) View {
-	v := View{
+	return View{
 		Seat:        seat,
 		Hand:        slices.Clone(g.players[seat].Hand),
 		Players:     g.playerViews(),
-		Current:     g.current,
+		Current:     g.Current(),
 		Round:       g.round,
 		ComboToBeat: g.ComboToBeat(),
 		History:     g.History(),
@@ -40,10 +40,6 @@ func (g *Game) View(seat int) View {
 		Standings:   g.Standings(),
 		Over:        g.Over(),
 	}
-	if v.Over {
-		v.Current = -1
-	}
-	return v
 }
 
 func (g *Game) playerViews() []PlayerView {

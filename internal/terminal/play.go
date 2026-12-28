@@ -3,8 +3,8 @@ package terminal
 import (
 	"fmt"
 	"slices"
+	"strings"
 
-	"github.com/yoru0/capsa/internal/deck"
 	"github.com/yoru0/capsa/internal/game"
 	"github.com/yoru0/capsa/internal/player"
 )
@@ -12,28 +12,30 @@ import (
 const rule = "──────────────────────────────────────────────────────────────────────────────────────────────────"
 
 func (u *ui) play() error {
-	g := game.New(player.Deal(4))
-	u.printThrees(g.Players(), g.Threes())
+	return u.playGame(game.New(player.Deal(4)))
+}
+
+func (u *ui) playGame(g *game.Game) error {
+	u.printThrees(g.View(0))
 	if err := u.pressEnterToContinue(); err != nil {
 		return err
 	}
-	var skipped []string
 
 	for !g.Over() {
-		p := g.Current()
-		if err := u.passTo(p.Name); err != nil {
+		v := g.View(g.Current())
+		name := v.Players[v.Seat].Name
+		if err := u.passTo(name); err != nil {
 			return err
 		}
-		u.detailBar(g, skipped)
-		fmt.Fprintf(u.out, "%s [%d] ~\n", p.Name, len(p.Hand))
-		u.printHand(p.Hand)
+		u.detailBar(v)
+		fmt.Fprintf(u.out, "%s [%d] ~\n", name, len(v.Hand))
+		u.printHand(v.Hand)
 
-		m, didSkip, err := u.chooseMove(g)
+		m, didSkip, err := u.chooseMove(g, v)
 		if err != nil {
 			return err
 		}
 		if didSkip {
-			skipped = append(skipped, p.Name)
 			fmt.Fprintf(u.out, "You skipped.\n\n")
 		} else {
 			fmt.Fprint(u.out, "You played: ")
@@ -48,73 +50,68 @@ func (u *ui) play() error {
 		if err := u.pressEnterToContinue(); err != nil {
 			return err
 		}
-
-		if didSkip && g.Skips() == 0 {
-			skipped = nil
-		}
 	}
-	u.printStandings(g.Players(), g.Standings())
+	u.printStandings(g.View(0))
 	return nil
 }
 
-func (u *ui) printThrees(names []string, threes []deck.Deck) {
+func (u *ui) printThrees(v game.View) {
 	fmt.Fprintln(u.out, "Threes in hand ~")
-	for i, t := range threes {
-		if len(t) == 0 {
+	for _, p := range v.Players {
+		if len(p.Threes) == 0 {
 			continue
 		}
 		marker := "    "
-		if slices.Contains(t, player.ThreeOfSpades) {
+		if slices.Contains(p.Threes, player.ThreeOfSpades) {
 			marker = "->  "
 		}
-		fmt.Fprintf(u.out, "%s%s -- ", marker, names[i])
-		u.printCards(t)
+		fmt.Fprintf(u.out, "%s%s -- ", marker, p.Name)
+		u.printCards(p.Threes)
 		fmt.Fprintln(u.out)
 	}
 	fmt.Fprintln(u.out)
 }
 
-func (u *ui) detailBar(g *game.Game, skipped []string) {
-	fmt.Fprintln(u.out, rule)
-	fmt.Fprintf(u.out, "Round: %-15d Skips: %d ", g.Round(), g.Skips())
-
-	if len(skipped) > 0 {
-		fmt.Fprint(u.out, "[")
-		for i := range skipped {
-			if i == len(skipped)-1 {
-				fmt.Fprintf(u.out, "%s]", skipped[i])
-			} else {
-				fmt.Fprintf(u.out, "%s, ", skipped[i])
-			}
+func (u *ui) detailBar(v game.View) {
+	var skipped []string
+	for _, p := range v.Players {
+		if p.Skipped {
+			skipped = append(skipped, p.Name)
 		}
 	}
 
+	fmt.Fprintln(u.out, rule)
+	fmt.Fprintf(u.out, "Round: %-15d Skips: %d ", v.Round, len(skipped))
+	if len(skipped) > 0 {
+		fmt.Fprintf(u.out, "[%s]", strings.Join(skipped, ", "))
+	}
+
 	fmt.Fprintln(u.out)
-	if h := g.History(); len(h) > 0 {
-		u.printHistory(g.Players(), h)
+	if len(v.History) > 0 {
+		u.printHistory(v)
 	}
 
 	fmt.Fprintf(u.out, "%s\n\n", rule)
 }
 
-func (u *ui) printHistory(names []string, h game.History) {
+func (u *ui) printHistory(v game.View) {
 	fmt.Fprintln(u.out, "\nHistory:")
-	for i, r := range h {
+	for i, r := range v.History {
 		marker := "    "
-		if i == len(h)-1 {
+		if i == len(v.History)-1 {
 			marker = "->  "
 		}
-		fmt.Fprintf(u.out, "%s%s -- ", marker, names[r.Seat])
+		fmt.Fprintf(u.out, "%s%s -- ", marker, v.Players[r.Seat].Name)
 		u.printCards(r.Cards)
 		fmt.Fprintln(u.out)
 	}
 }
 
-func (u *ui) printStandings(names []string, standings []int) {
+func (u *ui) printStandings(v game.View) {
 	fmt.Fprintln(u.out, rule)
 	fmt.Fprintln(u.out, "Winners:")
-	for i, seat := range standings {
-		fmt.Fprintf(u.out, "%d. %s\n", i+1, names[seat])
+	for i, seat := range v.Standings {
+		fmt.Fprintf(u.out, "%d. %s\n", i+1, v.Players[seat].Name)
 	}
 	fmt.Fprintf(u.out, "%s\n\n", rule)
 }

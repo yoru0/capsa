@@ -42,7 +42,7 @@ func followingGame(t *testing.T, h deck.Deck, toBeat deck.Card) *game.Game {
 func chooseWithInput(g *game.Game, input string) promptResult {
 	u, out := newTestUI(input)
 	var res promptResult
-	res.move, res.skipped, res.err = u.chooseMove(g)
+	res.move, res.skipped, res.err = u.chooseMove(g, g.View(g.Current()))
 	res.output = out.String()
 	return res
 }
