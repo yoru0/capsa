@@ -9,7 +9,6 @@ import (
 type Player struct {
 	Name string
 	Hand deck.Deck
-	Skip bool
 }
 
 type Players []Player
@@ -25,12 +24,4 @@ func Deal(n int) Players {
 		players[i] = Player{Name: fmt.Sprintf("Player %d", i+1), Hand: h}
 	}
 	return players
-}
-
-func (p Players) Names() []string {
-	names := make([]string, len(p))
-	for i := range p {
-		names[i] = p[i].Name
-	}
-	return names
 }

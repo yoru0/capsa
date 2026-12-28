@@ -3,6 +3,7 @@ package game
 import (
 	"errors"
 	"fmt"
+	"reflect"
 	"testing"
 
 	"github.com/yoru0/capsa/internal/combo"
@@ -26,9 +27,7 @@ func newTestGame(t *testing.T, hands ...deck.Deck) *Game {
 	for i, h := range hands {
 		players[i] = player.Player{Name: fmt.Sprintf("Player %d", i+1), Hand: h}
 	}
-	var g *Game
-	captureStdout(t, func() { g = NewGameWithPlayers(players) })
-	return g
+	return New(players)
 }
 
 func playCards(t *testing.T, g *Game, cards ...deck.Card) (Move, error) {
@@ -36,7 +35,7 @@ func playCards(t *testing.T, g *Game, cards ...deck.Card) (Move, error) {
 	var picks []int
 	for _, want := range cards {
 		found := false
-		for i, c := range g.Current().Hand {
+		for i, c := range g.currentPlayer().Hand {
 			if c == want {
 				picks = append(picks, i)
 				found = true
@@ -44,52 +43,49 @@ func playCards(t *testing.T, g *Game, cards ...deck.Card) (Move, error) {
 			}
 		}
 		if !found {
-			t.Fatalf("%s does not hold %v: %v", g.Current().Name, want, g.Current().Hand)
+			t.Fatalf("%s does not hold %v: %v", g.currentPlayer().Name, want, g.currentPlayer().Hand)
 		}
 	}
-	var m Move
-	var err error
-	captureStdout(t, func() { m, err = g.Play(picks) })
-	return m, err
+	return g.Play(g.current, picks)
 }
 
 func mustPlay(t *testing.T, g *Game, cards ...deck.Card) Move {
 	t.Helper()
 	m, err := playCards(t, g, cards...)
 	if err != nil {
-		t.Fatalf("%s playing %v: %v", g.Current().Name, cards, err)
+		t.Fatalf("%s playing %v: %v", g.currentPlayer().Name, cards, err)
 	}
 	return m
 }
 
 func mustSkip(t *testing.T, g *Game) {
 	t.Helper()
-	if err := g.Skip(); err != nil {
-		t.Fatalf("%s skipping: %v", g.Current().Name, err)
+	if err := g.Skip(g.current); err != nil {
+		t.Fatalf("%s skipping: %v", g.currentPlayer().Name, err)
 	}
 }
 
 func assertCurrent(t *testing.T, g *Game, want string) {
 	t.Helper()
-	if got := g.Current().Name; got != want {
+	if got := g.currentPlayer().Name; got != want {
 		t.Fatalf("current player = %s, want %s", got, want)
 	}
 }
 
 func assertFreshRound(t *testing.T, g *Game, round int) {
 	t.Helper()
-	if g.Round != round {
-		t.Errorf("round = %d, want %d", g.Round, round)
+	if g.round != round {
+		t.Errorf("round = %d, want %d", g.round, round)
 	}
-	if g.ComboToBeat.Type != combo.None {
-		t.Errorf("combo to beat = %v, want none", g.ComboToBeat.Type)
+	if g.comboToBeat.Type != combo.None {
+		t.Errorf("combo to beat = %v, want none", g.comboToBeat.Type)
 	}
-	if g.PlayerSkipped != 0 {
-		t.Errorf("skips = %d, want 0", g.PlayerSkipped)
+	if g.skips() != 0 {
+		t.Errorf("skips = %d, want 0", g.skips())
 	}
-	for _, p := range g.Players {
-		if p.Skip {
-			t.Errorf("%s still marked as skipped", p.Name)
+	for i, s := range g.skipped {
+		if s {
+			t.Errorf("%s still marked as skipped", g.players[i].Name)
 		}
 	}
 }
@@ -103,7 +99,7 @@ func fourSinglesGame(t *testing.T) *Game {
 	)
 }
 
-func TestNewGameWithPlayersThreeOfSpadesHolderLeads(t *testing.T) {
+func TestNewThreeOfSpadesHolderLeads(t *testing.T) {
 	g := newTestGame(t,
 		hand(cd(deck.Three, deck.Hearts), cd(deck.Four, deck.Clubs)),
 		hand(cd(deck.Five, deck.Spades)),
@@ -111,25 +107,25 @@ func TestNewGameWithPlayersThreeOfSpadesHolderLeads(t *testing.T) {
 		hand(cd(deck.Two, deck.Hearts)),
 	)
 	assertCurrent(t, g, "Player 3")
-	for _, p := range g.Players {
+	for _, p := range g.players {
 		for _, c := range p.Hand {
 			if c.Rank == deck.Three {
 				t.Errorf("%s still holds %v", p.Name, c)
 			}
 		}
 	}
-	if g.Round != 1 || g.Over() {
-		t.Errorf("round = %d, over = %v; want round 1 and not over", g.Round, g.Over())
+	if g.round != 1 || g.Over() {
+		t.Errorf("round = %d, over = %v; want round 1 and not over", g.round, g.Over())
 	}
 }
 
 func TestLeaderCannotSkip(t *testing.T) {
 	g := fourSinglesGame(t)
-	if err := g.Skip(); !errors.Is(err, ErrCannotSkip) {
+	if err := g.Skip(g.current); !errors.Is(err, ErrCannotSkip) {
 		t.Fatalf("Skip() = %v, want ErrCannotSkip", err)
 	}
 	assertCurrent(t, g, "Player 1")
-	if g.PlayerSkipped != 0 || g.Players[0].Skip {
+	if g.skips() != 0 || g.skipped[0] {
 		t.Errorf("refused skip was counted")
 	}
 }
@@ -137,14 +133,14 @@ func TestLeaderCannotSkip(t *testing.T) {
 func TestLeaderPlaysAnyCombo(t *testing.T) {
 	g := fourSinglesGame(t)
 	m := mustPlay(t, g, cd(deck.Nine, deck.Diamonds), cd(deck.Nine, deck.Clubs))
-	if m.Combo.Type != combo.Pair || g.ComboToBeat.Type != combo.Pair {
-		t.Fatalf("played %v, combo to beat %v; want Pair", m.Combo.Type, g.ComboToBeat.Type)
+	if m.Combo.Type != combo.Pair || g.comboToBeat.Type != combo.Pair {
+		t.Fatalf("played %v, combo to beat %v; want Pair", m.Combo.Type, g.comboToBeat.Type)
 	}
-	if len(g.Players[0].Hand) != 1 {
-		t.Errorf("Player 1 hand = %v, want one card left", g.Players[0].Hand)
+	if len(g.players[0].Hand) != 1 {
+		t.Errorf("Player 1 hand = %v, want one card left", g.players[0].Hand)
 	}
-	if len(g.PlayHistory) != 1 || g.PlayHistory[0].Player != "Player 1" {
-		t.Errorf("history = %v, want the pair played by Player 1", g.PlayHistory)
+	if len(g.history) != 1 || g.history[0].Seat != 0 {
+		t.Errorf("history = %v, want the pair played by Player 1", g.history)
 	}
 }
 
@@ -154,8 +150,8 @@ func TestNotAPlayableCombo(t *testing.T) {
 		t.Fatalf("Play() = %v, want ErrNotACombo", err)
 	}
 	assertCurrent(t, g, "Player 1")
-	if len(g.Players[0].Hand) != 3 {
-		t.Errorf("hand changed after a refused play: %v", g.Players[0].Hand)
+	if len(g.players[0].Hand) != 3 {
+		t.Errorf("hand changed after a refused play: %v", g.players[0].Hand)
 	}
 }
 
@@ -163,11 +159,11 @@ func TestStrongerComboAccepted(t *testing.T) {
 	g := fourSinglesGame(t)
 	mustPlay(t, g, cd(deck.Four, deck.Diamonds))
 	mustPlay(t, g, cd(deck.Two, deck.Spades))
-	if g.ComboToBeat.Power != cd(deck.Two, deck.Spades) {
-		t.Errorf("combo to beat = %v, want 2♠", g.ComboToBeat.Power)
+	if g.comboToBeat.Power != cd(deck.Two, deck.Spades) {
+		t.Errorf("combo to beat = %v, want 2♠", g.comboToBeat.Power)
 	}
-	if len(g.Players[1].Hand) != 1 {
-		t.Errorf("Player 2 hand = %v, want one card left", g.Players[1].Hand)
+	if len(g.players[1].Hand) != 1 {
+		t.Errorf("Player 2 hand = %v, want one card left", g.players[1].Hand)
 	}
 }
 
@@ -178,11 +174,11 @@ func TestWeakerComboRefused(t *testing.T) {
 		t.Fatalf("Play() = %v, want ErrTooWeak", err)
 	}
 	assertCurrent(t, g, "Player 2")
-	if len(g.Players[1].Hand) != 2 {
-		t.Errorf("hand changed after a refused play: %v", g.Players[1].Hand)
+	if len(g.players[1].Hand) != 2 {
+		t.Errorf("hand changed after a refused play: %v", g.players[1].Hand)
 	}
-	if g.ComboToBeat.Power != cd(deck.Nine, deck.Diamonds) {
-		t.Errorf("combo to beat changed to %v", g.ComboToBeat.Power)
+	if g.comboToBeat.Power != cd(deck.Nine, deck.Diamonds) {
+		t.Errorf("combo to beat changed to %v", g.comboToBeat.Power)
 	}
 }
 
@@ -190,17 +186,17 @@ func TestFollowingPlayerSkips(t *testing.T) {
 	g := fourSinglesGame(t)
 	mustPlay(t, g, cd(deck.Four, deck.Diamonds))
 	mustSkip(t, g)
-	if g.ComboToBeat.Power != cd(deck.Four, deck.Diamonds) {
-		t.Errorf("combo to beat changed to %v", g.ComboToBeat.Power)
+	if g.comboToBeat.Power != cd(deck.Four, deck.Diamonds) {
+		t.Errorf("combo to beat changed to %v", g.comboToBeat.Power)
 	}
-	if len(g.Players[1].Hand) != 2 {
-		t.Errorf("Player 2 lost cards by skipping: %v", g.Players[1].Hand)
+	if len(g.players[1].Hand) != 2 {
+		t.Errorf("Player 2 lost cards by skipping: %v", g.players[1].Hand)
 	}
-	if !g.Players[1].Skip || g.PlayerSkipped != 1 {
+	if !g.skipped[1] || g.skips() != 1 {
 		t.Errorf("skip not recorded")
 	}
-	if len(g.PlayHistory) != 1 {
-		t.Errorf("skip added to history: %v", g.PlayHistory)
+	if len(g.history) != 1 {
+		t.Errorf("skip added to history: %v", g.history)
 	}
 }
 
@@ -241,8 +237,8 @@ func TestRoundEndsWithFourPlayersIn(t *testing.T) {
 	mustSkip(t, g)
 	assertFreshRound(t, g, 2)
 	assertCurrent(t, g, "Player 1")
-	if len(g.PlayHistory) != 0 {
-		t.Errorf("history not cleared: %v", g.PlayHistory)
+	if len(g.history) != 0 {
+		t.Errorf("history not cleared: %v", g.history)
 	}
 }
 
@@ -251,8 +247,8 @@ func TestRoundContinuesWithoutEnoughSkips(t *testing.T) {
 	mustPlay(t, g, cd(deck.Four, deck.Diamonds))
 	mustSkip(t, g)
 	mustSkip(t, g)
-	if g.Round != 1 || g.PlayerSkipped != 2 {
-		t.Errorf("round = %d, skips = %d; want round 1 with 2 skips", g.Round, g.PlayerSkipped)
+	if g.round != 1 || g.skips() != 2 {
+		t.Errorf("round = %d, skips = %d; want round 1 with 2 skips", g.round, g.skips())
 	}
 	assertCurrent(t, g, "Player 4")
 }
@@ -336,9 +332,19 @@ func TestGameEndsWithOnePlayerLeft(t *testing.T) {
 	if !g.Over() {
 		t.Fatalf("game not over with one player holding cards")
 	}
-	got := g.Standings()
-	want := []string{"Player 2", "Player 4", "Player 1", "Player 3"}
+	got := g.standings()
+	want := []int{1, 3, 0, 2}
 	if fmt.Sprint(got) != fmt.Sprint(want) {
-		t.Errorf("Standings() = %v, want %v", got, want)
+		t.Errorf("standings() = %v, want %v", got, want)
+	}
+}
+
+func TestChangingAMoveDoesNotChangeTheGame(t *testing.T) {
+	g := fourSinglesGame(t)
+	m := mustPlay(t, g, cd(deck.Four, deck.Diamonds))
+	before := g.View(1)
+	m.Combo.Cards[0] = cd(deck.Two, deck.Spades)
+	if after := g.View(1); !reflect.DeepEqual(after, before) {
+		t.Errorf("game changed:\n got %+v\nwant %+v", after, before)
 	}
 }

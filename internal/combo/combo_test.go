@@ -160,7 +160,7 @@ func TestNew(t *testing.T) {
 		wantType  Type
 		wantPower deck.Card
 	}{
-		{"skip", d(), true, Skip, deck.Card{}},
+		{"no cards", d(), false, None, deck.Card{}},
 		{"single", d(c(deck.Ace, H)), true, Single, c(deck.Ace, H)},
 		{"pair takes higher suit", d(c(deck.Nine, S), c(deck.Nine, D)), true, Pair, c(deck.Nine, S)},
 		{"triple", d(c(deck.Jack, H), c(deck.Jack, D), c(deck.Jack, C)), true, Triple, c(deck.Jack, H)},
