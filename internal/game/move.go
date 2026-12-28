@@ -45,7 +45,8 @@ func (g *Game) Play(picks []int) (Move, error) {
 
 	p.RemoveCards(picks)
 	g.comboToBeat = played
-	g.history = append(g.history, Record{Seat: g.current, Cards: played.Cards})
+	g.lastPlay = Record{Seat: g.current, Cards: played.Cards}
+	g.history = append(g.history, g.lastPlay)
 
 	m := Move{Combo: played}
 	if len(p.Hand) == 0 {

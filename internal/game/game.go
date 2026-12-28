@@ -13,6 +13,7 @@ type Game struct {
 	skipped     []bool
 	comboToBeat combo.Combo
 	history     History
+	lastPlay    Record
 	threes      []deck.Deck
 	finished    []int
 }

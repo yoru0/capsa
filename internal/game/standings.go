@@ -3,7 +3,11 @@ package game
 import "slices"
 
 func (g *Game) Standings() []int {
-	return append(slices.Clone(g.finished), g.lastPlace())
+	standings := slices.Clone(g.finished)
+	if g.Over() {
+		standings = append(standings, g.lastPlace())
+	}
+	return standings
 }
 
 func (g *Game) lastPlace() int {
