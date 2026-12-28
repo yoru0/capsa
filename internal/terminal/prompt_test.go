@@ -177,8 +177,8 @@ func TestPickCardFollowingPlayerSkips(t *testing.T) {
 	if len(res.move.Combo.Cards) != 0 {
 		t.Errorf("skip returned cards %v", res.move.Combo.Cards)
 	}
-	if g.Skips() != 1 {
-		t.Errorf("Skips() = %d, want 1", g.Skips())
+	if !g.View(0).Players[0].Skipped {
+		t.Error("player was not marked as skipped")
 	}
 }
 

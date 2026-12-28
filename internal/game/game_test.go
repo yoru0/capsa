@@ -23,3 +23,27 @@ func TestNewKeepsDiscardedThrees(t *testing.T) {
 		t.Errorf("Player 2 hand = %v, want only 5♥", g.players[1].Hand)
 	}
 }
+
+func TestCurrentIsTheOpeningSeat(t *testing.T) {
+	g := newTestGame(t,
+		hand(cd(deck.Three, deck.Hearts), cd(deck.Four, deck.Clubs)),
+		hand(threeOfSpades, cd(deck.Five, deck.Spades)),
+	)
+	if got := g.Current(); got != 1 {
+		t.Errorf("Current() = %d, want 1", got)
+	}
+	assertPublicState(t, g, View{
+		Players: []PlayerView{
+			{Name: "Player 1", Cards: 1, Threes: hand(cd(deck.Three, deck.Hearts))},
+			{Name: "Player 2", Cards: 1, Threes: hand(threeOfSpades)},
+		},
+		Current: 1,
+		Round:   1,
+	})
+}
+
+func TestCurrentIsNobodyWhenTheGameIsOver(t *testing.T) {
+	if got := finishedGame(t).Current(); got != -1 {
+		t.Errorf("Current() = %d, want -1", got)
+	}
+}

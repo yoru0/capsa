@@ -37,8 +37,8 @@ func TestStandingsWithASharedName(t *testing.T) {
 	nameBob(g, 0, 2)
 	mustPlay(t, g, cd(deck.Four, deck.Diamonds))
 	mustPlay(t, g, cd(deck.Five, deck.Diamonds))
-	if got, want := fmt.Sprint(g.Standings()), "[0 1 2]"; got != want {
-		t.Errorf("Standings() = %s, want %s", got, want)
+	if got, want := fmt.Sprint(g.standings()), "[0 1 2]"; got != want {
+		t.Errorf("standings() = %s, want %s", got, want)
 	}
 }
 

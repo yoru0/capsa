@@ -2,7 +2,7 @@ package game
 
 import "slices"
 
-func (g *Game) Standings() []int {
+func (g *Game) standings() []int {
 	standings := slices.Clone(g.finished)
 	if g.Over() {
 		standings = append(standings, g.lastPlace())

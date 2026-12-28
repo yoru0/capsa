@@ -28,16 +28,18 @@ type PlayerView struct {
 }
 
 func (g *Game) View(seat int) View {
+	toBeat := g.comboToBeat
+	toBeat.Cards = slices.Clone(toBeat.Cards)
 	return View{
 		Seat:        seat,
 		Hand:        slices.Clone(g.players[seat].Hand),
 		Players:     g.playerViews(),
 		Current:     g.Current(),
 		Round:       g.round,
-		ComboToBeat: g.ComboToBeat(),
-		History:     g.History(),
-		LastPlay:    Record{Seat: g.lastPlay.Seat, Cards: slices.Clone(g.lastPlay.Cards)},
-		Standings:   g.Standings(),
+		ComboToBeat: toBeat,
+		History:     g.history.clone(),
+		LastPlay:    g.lastPlay.clone(),
+		Standings:   g.standings(),
 		Over:        g.Over(),
 	}
 }

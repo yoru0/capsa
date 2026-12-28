@@ -92,7 +92,7 @@ func (g *Game) endTurn() {
 		return
 	}
 	g.advance()
-	if g.Skips() >= g.activePlayers()-1 {
+	if g.skips() >= g.activePlayers()-1 {
 		leader := g.history[len(g.history)-1].Seat
 		g.startNewRound()
 		g.current = leader
@@ -100,6 +100,16 @@ func (g *Game) endTurn() {
 	for g.skipped[g.current] || len(g.currentPlayer().Hand) == 0 {
 		g.advance()
 	}
+}
+
+func (g *Game) skips() int {
+	n := 0
+	for _, s := range g.skipped {
+		if s {
+			n++
+		}
+	}
+	return n
 }
 
 func (g *Game) startNewRound() {

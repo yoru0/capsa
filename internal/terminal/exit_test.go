@@ -43,8 +43,8 @@ func TestInputEndsWhileFollowerChooses(t *testing.T) {
 	if res.skipped {
 		t.Error("player was made to skip")
 	}
-	if g.Skips() != 0 {
-		t.Errorf("Skips() = %d, want 0", g.Skips())
+	if g.View(0).Players[0].Skipped {
+		t.Error("player was marked as skipped")
 	}
 }
 

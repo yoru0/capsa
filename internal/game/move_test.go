@@ -79,8 +79,8 @@ func assertFreshRound(t *testing.T, g *Game, round int) {
 	if g.comboToBeat.Type != combo.None {
 		t.Errorf("combo to beat = %v, want none", g.comboToBeat.Type)
 	}
-	if g.Skips() != 0 {
-		t.Errorf("skips = %d, want 0", g.Skips())
+	if g.skips() != 0 {
+		t.Errorf("skips = %d, want 0", g.skips())
 	}
 	for i, s := range g.skipped {
 		if s {
@@ -124,7 +124,7 @@ func TestLeaderCannotSkip(t *testing.T) {
 		t.Fatalf("Skip() = %v, want ErrCannotSkip", err)
 	}
 	assertCurrent(t, g, "Player 1")
-	if g.Skips() != 0 || g.skipped[0] {
+	if g.skips() != 0 || g.skipped[0] {
 		t.Errorf("refused skip was counted")
 	}
 }
@@ -191,7 +191,7 @@ func TestFollowingPlayerSkips(t *testing.T) {
 	if len(g.players[1].Hand) != 2 {
 		t.Errorf("Player 2 lost cards by skipping: %v", g.players[1].Hand)
 	}
-	if !g.skipped[1] || g.Skips() != 1 {
+	if !g.skipped[1] || g.skips() != 1 {
 		t.Errorf("skip not recorded")
 	}
 	if len(g.history) != 1 {
@@ -246,8 +246,8 @@ func TestRoundContinuesWithoutEnoughSkips(t *testing.T) {
 	mustPlay(t, g, cd(deck.Four, deck.Diamonds))
 	mustSkip(t, g)
 	mustSkip(t, g)
-	if g.round != 1 || g.Skips() != 2 {
-		t.Errorf("round = %d, skips = %d; want round 1 with 2 skips", g.round, g.Skips())
+	if g.round != 1 || g.skips() != 2 {
+		t.Errorf("round = %d, skips = %d; want round 1 with 2 skips", g.round, g.skips())
 	}
 	assertCurrent(t, g, "Player 4")
 }
@@ -331,9 +331,9 @@ func TestGameEndsWithOnePlayerLeft(t *testing.T) {
 	if !g.Over() {
 		t.Fatalf("game not over with one player holding cards")
 	}
-	got := g.Standings()
+	got := g.standings()
 	want := []int{1, 3, 0, 2}
 	if fmt.Sprint(got) != fmt.Sprint(want) {
-		t.Errorf("Standings() = %v, want %v", got, want)
+		t.Errorf("standings() = %v, want %v", got, want)
 	}
 }

@@ -42,9 +42,9 @@ func TestStandingsListsFinishingOrderThenLoser(t *testing.T) {
 		players:  make(player.Players, 4),
 		finished: []int{1, 3, 0},
 	}
-	got := g.Standings()
+	got := g.standings()
 	want := []int{1, 3, 0, 2}
 	if !slices.Equal(got, want) {
-		t.Errorf("Standings() = %v, want %v", got, want)
+		t.Errorf("standings() = %v, want %v", got, want)
 	}
 }

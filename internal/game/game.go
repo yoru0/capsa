@@ -30,6 +30,13 @@ func New(p player.Players) *Game {
 	}
 }
 
+func (g *Game) Current() int {
+	if g.Over() {
+		return -1
+	}
+	return g.current
+}
+
 func (g *Game) Over() bool {
 	return g.activePlayers() <= 1
 }
