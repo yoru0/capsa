@@ -73,3 +73,38 @@ func TestUnplayableSizesRefused(t *testing.T) {
 		})
 	}
 }
+
+func finishedGame(t *testing.T) *Game {
+	t.Helper()
+	g := newTestGame(t,
+		hand(threeOfSpades, cd(deck.Four, deck.Diamonds)),
+		hand(cd(deck.Five, deck.Diamonds)),
+		hand(cd(deck.Six, deck.Diamonds), cd(deck.Seven, deck.Diamonds)),
+	)
+	mustPlay(t, g, cd(deck.Four, deck.Diamonds))
+	mustPlay(t, g, cd(deck.Five, deck.Diamonds))
+	if !g.Over() {
+		t.Fatal("game not over with one player holding cards")
+	}
+	return g
+}
+
+func TestPlayAfterTheEndRefused(t *testing.T) {
+	for _, picks := range [][]int{{0}, {-1}, nil} {
+		g := finishedGame(t)
+		before := snapshot(g)
+		if _, err := g.Play(picks); !errors.Is(err, ErrGameOver) {
+			t.Errorf("Play(%v) = %v, want ErrGameOver", picks, err)
+		}
+		assertUnchanged(t, g, before)
+	}
+}
+
+func TestSkipAfterTheEndRefused(t *testing.T) {
+	g := finishedGame(t)
+	before := snapshot(g)
+	if err := g.Skip(); !errors.Is(err, ErrGameOver) {
+		t.Errorf("Skip() = %v, want ErrGameOver", err)
+	}
+	assertUnchanged(t, g, before)
+}
