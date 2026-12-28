@@ -45,7 +45,7 @@ func playCards(t *testing.T, g *Game, cards ...deck.Card) (Move, error) {
 			t.Fatalf("%s does not hold %v: %v", g.currentPlayer().Name, want, g.currentPlayer().Hand)
 		}
 	}
-	return g.Play(picks)
+	return g.Play(g.current, picks)
 }
 
 func mustPlay(t *testing.T, g *Game, cards ...deck.Card) Move {
@@ -59,7 +59,7 @@ func mustPlay(t *testing.T, g *Game, cards ...deck.Card) Move {
 
 func mustSkip(t *testing.T, g *Game) {
 	t.Helper()
-	if err := g.Skip(); err != nil {
+	if err := g.Skip(g.current); err != nil {
 		t.Fatalf("%s skipping: %v", g.currentPlayer().Name, err)
 	}
 }
@@ -120,7 +120,7 @@ func TestNewThreeOfSpadesHolderLeads(t *testing.T) {
 
 func TestLeaderCannotSkip(t *testing.T) {
 	g := fourSinglesGame(t)
-	if err := g.Skip(); !errors.Is(err, ErrCannotSkip) {
+	if err := g.Skip(g.current); !errors.Is(err, ErrCannotSkip) {
 		t.Fatalf("Skip() = %v, want ErrCannotSkip", err)
 	}
 	assertCurrent(t, g, "Player 1")

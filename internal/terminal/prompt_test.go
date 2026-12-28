@@ -1,6 +1,8 @@
 package terminal
 
 import (
+	"errors"
+	"io"
 	"slices"
 	"strings"
 	"testing"
@@ -33,7 +35,7 @@ func followingGame(t *testing.T, h deck.Deck, toBeat deck.Card) *game.Game {
 		{Name: "Player 2", Hand: hand(cd(deck.Two, deck.Spades))},
 		{Name: "Player 3", Hand: hand(player.ThreeOfSpades, toBeat, cd(deck.Two, deck.Hearts))},
 	})
-	if _, err := g.Play([]int{0}); err != nil {
+	if _, err := g.Play(2, []int{0}); err != nil {
 		t.Fatalf("Player 3 playing %v: %v", toBeat, err)
 	}
 	return g
@@ -190,4 +192,31 @@ func TestPickCardPrompt(t *testing.T) {
 		res := chooseWithInput(g, "\n")
 		assertOutputContains(t, res.output, "press `Enter` to skip")
 	})
+}
+
+func TestUnexpectedRefusalIsShown(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+	}{
+		{"play", "1\n"},
+		{"skip", "\n"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			g := followingGame(t, threeCardHand(), cd(deck.King, deck.Spades))
+			u, out := newTestUI(tt.input)
+			_, skipped, err := u.chooseMove(g, g.View(1))
+			if !errors.Is(err, io.EOF) || skipped {
+				t.Errorf("skipped = %v, error = %v; want no move and %v", skipped, err, io.EOF)
+			}
+			assertOutputContains(t, out.String(), game.ErrNotYourTurn.Error())
+			if n := strings.Count(out.String(), "> "); n != 2 {
+				t.Errorf("asked %d times, want 2. Output:\n%s", n, out)
+			}
+			if strings.Contains(out.String(), "You can't skip") {
+				t.Errorf("wrong reason shown. Output:\n%s", out)
+			}
+		})
+	}
 }

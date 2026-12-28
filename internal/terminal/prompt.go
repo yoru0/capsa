@@ -32,24 +32,30 @@ func (u *ui) chooseMove(g *game.Game, v game.View) (game.Move, bool, error) {
 		}
 
 		if len(picks) == 0 {
-			if err := g.Skip(); err != nil {
+			err := g.Skip(v.Seat)
+			switch {
+			case err == nil:
+				return game.Move{}, true, nil
+			case errors.Is(err, game.ErrCannotSkip):
 				fmt.Fprintf(u.out, "You can't skip this turn.\n\n")
-				continue
+			default:
+				fmt.Fprintf(u.out, "%v\n\n", err)
 			}
-			return game.Move{}, true, nil
+			continue
 		}
 
-		m, err := g.Play(picks)
+		m, err := g.Play(v.Seat, picks)
 		switch {
+		case err == nil:
+			return m, false, nil
 		case errors.Is(err, game.ErrNotACombo):
 			fmt.Fprintf(u.out, "Not a playable combo.\n\n")
-			continue
 		case errors.Is(err, game.ErrTooWeak):
 			u.needStrongerCards(v.ComboToBeat)
 			fmt.Fprintln(u.out)
-			continue
+		default:
+			fmt.Fprintf(u.out, "%v\n\n", err)
 		}
-		return m, false, nil
 	}
 }
 

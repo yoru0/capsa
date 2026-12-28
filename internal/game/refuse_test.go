@@ -42,7 +42,7 @@ func TestInvalidPicksRefused(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			g := fourSinglesGame(t)
 			before := snapshot(g)
-			_, err := g.Play(tt.picks)
+			_, err := g.Play(g.current, tt.picks)
 			if !errors.Is(err, ErrInvalidPick) {
 				t.Errorf("Play(%v) = %v, want ErrInvalidPick", tt.picks, err)
 			}
@@ -66,7 +66,7 @@ func TestUnplayableSizesRefused(t *testing.T) {
 				hand(cd(deck.Five, deck.Diamonds)),
 			)
 			before := snapshot(g)
-			if _, err := g.Play(tt.picks); !errors.Is(err, ErrNotACombo) {
+			if _, err := g.Play(g.current, tt.picks); !errors.Is(err, ErrNotACombo) {
 				t.Errorf("Play(%v) = %v, want ErrNotACombo", tt.picks, err)
 			}
 			assertUnchanged(t, g, before)
@@ -93,7 +93,7 @@ func TestPlayAfterTheEndRefused(t *testing.T) {
 	for _, picks := range [][]int{{0}, {-1}, nil} {
 		g := finishedGame(t)
 		before := snapshot(g)
-		if _, err := g.Play(picks); !errors.Is(err, ErrGameOver) {
+		if _, err := g.Play(g.current, picks); !errors.Is(err, ErrGameOver) {
 			t.Errorf("Play(%v) = %v, want ErrGameOver", picks, err)
 		}
 		assertUnchanged(t, g, before)
@@ -103,7 +103,7 @@ func TestPlayAfterTheEndRefused(t *testing.T) {
 func TestSkipAfterTheEndRefused(t *testing.T) {
 	g := finishedGame(t)
 	before := snapshot(g)
-	if err := g.Skip(); !errors.Is(err, ErrGameOver) {
+	if err := g.Skip(g.current); !errors.Is(err, ErrGameOver) {
 		t.Errorf("Skip() = %v, want ErrGameOver", err)
 	}
 	assertUnchanged(t, g, before)

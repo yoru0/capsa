@@ -10,6 +10,7 @@ import (
 
 var (
 	ErrGameOver    = errors.New("the game is over")
+	ErrNotYourTurn = errors.New("it is not your turn")
 	ErrInvalidPick = errors.New("invalid pick")
 	ErrNotACombo   = errors.New("not a playable combo")
 	ErrCannotSkip  = errors.New("the round leader cannot skip")
@@ -22,9 +23,12 @@ type Move struct {
 	Position int
 }
 
-func (g *Game) Play(picks []int) (Move, error) {
+func (g *Game) Play(seat int, picks []int) (Move, error) {
 	if g.Over() {
 		return Move{}, ErrGameOver
+	}
+	if seat != g.current {
+		return Move{}, ErrNotYourTurn
 	}
 	p := g.currentPlayer()
 	if !validPicks(picks, len(p.Hand)) {
@@ -59,9 +63,12 @@ func (g *Game) Play(picks []int) (Move, error) {
 	return m, nil
 }
 
-func (g *Game) Skip() error {
+func (g *Game) Skip(seat int) error {
 	if g.Over() {
 		return ErrGameOver
+	}
+	if seat != g.current {
+		return ErrNotYourTurn
 	}
 	if g.comboToBeat.Type == combo.None {
 		return ErrCannotSkip
