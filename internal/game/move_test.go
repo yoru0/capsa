@@ -3,6 +3,7 @@ package game
 import (
 	"errors"
 	"fmt"
+	"reflect"
 	"testing"
 
 	"github.com/yoru0/capsa/internal/combo"
@@ -335,5 +336,15 @@ func TestGameEndsWithOnePlayerLeft(t *testing.T) {
 	want := []int{1, 3, 0, 2}
 	if fmt.Sprint(got) != fmt.Sprint(want) {
 		t.Errorf("standings() = %v, want %v", got, want)
+	}
+}
+
+func TestChangingAMoveDoesNotChangeTheGame(t *testing.T) {
+	g := fourSinglesGame(t)
+	m := mustPlay(t, g, cd(deck.Four, deck.Diamonds))
+	before := g.View(1)
+	m.Combo.Cards[0] = cd(deck.Two, deck.Spades)
+	if after := g.View(1); !reflect.DeepEqual(after, before) {
+		t.Errorf("game changed:\n got %+v\nwant %+v", after, before)
 	}
 }

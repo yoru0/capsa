@@ -53,6 +53,7 @@ func (g *Game) Play(seat int, picks []int) (Move, error) {
 	g.history = append(g.history, g.lastPlay)
 
 	m := Move{Combo: played}
+	m.Combo.Cards = slices.Clone(played.Cards)
 	if len(p.Hand) == 0 {
 		g.finished = append(g.finished, g.current)
 		g.startNewRound()
