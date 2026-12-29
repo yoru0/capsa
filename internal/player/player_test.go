@@ -9,17 +9,14 @@ import (
 )
 
 func TestDeal(t *testing.T) {
-	for _, n := range []int{2, 3, 4} {
+	for n := 2; n <= 4; n++ {
 		t.Run(fmt.Sprintf("%d players", n), func(t *testing.T) {
-			p := Deal(n)
+			p := Deal([]string{"Ana", "Budi", "Citra", "Dewi"}[:n])
 			if len(p) != n {
 				t.Fatalf("got %d players, want %d", len(p), n)
 			}
 			seen := make(map[deck.Card]bool)
-			for i, pl := range p {
-				if want := fmt.Sprintf("Player %d", i+1); pl.Name != want {
-					t.Errorf("player %d is named %q, want %q", i, pl.Name, want)
-				}
+			for _, pl := range p {
 				if len(pl.Hand) != 13 {
 					t.Errorf("%s has %d cards, want 13", pl.Name, len(pl.Hand))
 				}
@@ -34,8 +31,19 @@ func TestDeal(t *testing.T) {
 	}
 }
 
+func TestDealKeepsNamesInOrder(t *testing.T) {
+	want := []string{"Ana", "Budi", "Citra"}
+	var got []string
+	for _, pl := range Deal(want) {
+		got = append(got, pl.Name)
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("names = %q, want %q", got, want)
+	}
+}
+
 func TestDealHandsAreSorted(t *testing.T) {
-	for _, pl := range Deal(4) {
+	for _, pl := range Deal([]string{"Ana", "Budi", "Citra", "Dewi"}) {
 		for i := 1; i < len(pl.Hand); i++ {
 			prev, curr := pl.Hand[i-1], pl.Hand[i]
 			if curr.Rank < prev.Rank || (curr.Rank == prev.Rank && curr.Suit <= prev.Suit) {

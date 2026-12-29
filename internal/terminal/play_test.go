@@ -1,6 +1,7 @@
 package terminal
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -29,6 +30,17 @@ func lastStatus(t *testing.T, g *game.Game, choices ...string) string {
 		t.Fatalf("status bar shown %d times, want %d. Output:\n%s", len(bars), len(choices)+1, out)
 	}
 	return bars[len(bars)-1]
+}
+
+func TestNewGameHasFourNumberedPlayers(t *testing.T) {
+	var got []string
+	for _, p := range newGame().View(0).Players {
+		got = append(got, p.Name)
+	}
+	want := []string{"Player 1", "Player 2", "Player 3", "Player 4"}
+	if !slices.Equal(got, want) {
+		t.Errorf("players = %q, want %q", got, want)
+	}
 }
 
 func TestThreesScreenMarksOnlyTheLeader(t *testing.T) {

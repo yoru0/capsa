@@ -11,7 +11,7 @@ import (
 const rule = "──────────────────────────────────────────────────────────────────────────────────────────────────"
 
 func (u *ui) play() error {
-	return u.playGame(game.New(player.Deal(4)))
+	return u.playGame(newGame())
 }
 
 func (u *ui) playGame(g *game.Game) error {
@@ -113,4 +113,8 @@ func (u *ui) printStandings(v game.View) {
 		fmt.Fprintf(u.out, "%d. %s\n", i+1, v.Players[seat].Name)
 	}
 	fmt.Fprintf(u.out, "%s\n\n", rule)
+}
+
+func newGame() *game.Game {
+	return game.New(player.Deal([]string{"Player 1", "Player 2", "Player 3", "Player 4"}))
 }

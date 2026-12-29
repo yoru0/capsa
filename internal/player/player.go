@@ -1,10 +1,6 @@
 package player
 
-import (
-	"fmt"
-
-	"github.com/yoru0/capsa/internal/deck"
-)
+import "github.com/yoru0/capsa/internal/deck"
 
 const handSize = 13
 
@@ -15,15 +11,15 @@ type Player struct {
 
 type Players []Player
 
-func Deal(n int) Players {
+func Deal(names []string) Players {
 	d := deck.NewDeck()
 	d.Shuffle()
-	hands := d.Deal(n, handSize)
+	hands := d.Deal(len(names), handSize)
 
-	players := make(Players, n)
+	players := make(Players, len(names))
 	for i, h := range hands {
 		h.SortByRank()
-		players[i] = Player{Name: fmt.Sprintf("Player %d", i+1), Hand: h}
+		players[i] = Player{Name: names[i], Hand: h}
 	}
 	return players
 }

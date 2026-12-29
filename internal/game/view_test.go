@@ -118,7 +118,7 @@ func TestViewHidesOtherHands(t *testing.T) {
 }
 
 func TestViewHidesLeftoverCards(t *testing.T) {
-	players := player.Deal(2)
+	players := player.Deal([]string{"Ana", "Budi"})
 	var dealt deck.Deck
 	for _, p := range players {
 		dealt = append(dealt, p.Hand...)
