@@ -8,6 +8,7 @@ import (
 
 	"github.com/yoru0/capsa/internal/combo"
 	"github.com/yoru0/capsa/internal/deck"
+	"github.com/yoru0/capsa/internal/player"
 )
 
 func cardsIn(v reflect.Value) []deck.Card {
@@ -114,6 +115,25 @@ func TestViewHidesOtherHands(t *testing.T) {
 	t.Run("after the end", func(t *testing.T) {
 		assertOtherHandsHidden(t, finishedGame(t))
 	})
+}
+
+func TestViewHidesLeftoverCards(t *testing.T) {
+	players := player.Deal(2)
+	var dealt deck.Deck
+	for _, p := range players {
+		dealt = append(dealt, p.Hand...)
+	}
+	g := New(players)
+	if _, err := g.Play(g.current, []int{0}); err != nil {
+		t.Fatalf("Play() = %v, want a played single", err)
+	}
+	for seat := range g.players {
+		for _, c := range cardsIn(reflect.ValueOf(g.View(seat))) {
+			if !slices.Contains(dealt, c) {
+				t.Errorf("View(%d) shows %v, which was left over", seat, c)
+			}
+		}
+	}
 }
 
 func TestViewPublicStateAtStart(t *testing.T) {

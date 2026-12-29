@@ -46,11 +46,12 @@ func (d Deck) SortBySuitDescending() {
 	})
 }
 
-func (d *Deck) Deal(players int) []Deck {
+func (d *Deck) Deal(players, size int) []Deck {
 	hands := make([]Deck, players)
-	for i, card := range *d {
+	dealt := players * size
+	for i, card := range (*d)[:dealt] {
 		hands[i%players] = append(hands[i%players], card)
 	}
-	*d = (*d)[:0]
+	*d = (*d)[dealt:]
 	return hands
 }

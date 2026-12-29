@@ -1,6 +1,10 @@
 package deck
 
-import "testing"
+import (
+	"fmt"
+	"slices"
+	"testing"
+)
 
 func TestNewDeck(t *testing.T) {
 	d := NewDeck()
@@ -62,44 +66,58 @@ func TestSpadesIsTheHighestSuit(t *testing.T) {
 }
 
 func TestDeal(t *testing.T) {
-	d := NewDeck()
-	hands := d.Deal(4)
-	if len(hands) != 4 {
-		t.Fatalf("got %d hands, want 4", len(hands))
+	tests := []struct {
+		players int
+		left    int
+	}{
+		{players: 2, left: 26},
+		{players: 3, left: 13},
+		{players: 4, left: 0},
 	}
-	seen := make(map[Card]bool)
-	for i, hand := range hands {
-		if len(hand) != 13 {
-			t.Errorf("hand %d has %d cards, want 13", i, len(hand))
-		}
-		for _, card := range hand {
-			if seen[card] {
-				t.Errorf("card %v dealt twice", card)
+	for _, tt := range tests {
+		t.Run(fmt.Sprintf("%d players", tt.players), func(t *testing.T) {
+			d := NewDeck()
+			hands := d.Deal(tt.players, 13)
+			if len(hands) != tt.players {
+				t.Fatalf("got %d hands, want %d", len(hands), tt.players)
 			}
-			seen[card] = true
-		}
-	}
-	if len(d) != 0 {
-		t.Errorf("%d cards left in deck after dealing, want 0", len(d))
+			seen := make(map[Card]bool)
+			for i, hand := range hands {
+				if len(hand) != 13 {
+					t.Errorf("hand %d has %d cards, want 13", i, len(hand))
+				}
+				for _, card := range hand {
+					if seen[card] {
+						t.Errorf("card %v dealt twice", card)
+					}
+					seen[card] = true
+				}
+			}
+			if len(d) != tt.left {
+				t.Errorf("%d cards left over, want %d", len(d), tt.left)
+			}
+			for _, card := range d {
+				if seen[card] {
+					t.Errorf("card %v dealt and left over", card)
+				}
+			}
+		})
 	}
 }
 
-func TestDealUnevenSplit(t *testing.T) {
-	d := NewDeck()
-	hands := d.Deal(3)
-	want := []int{18, 17, 17}
-	total := 0
-	for i, hand := range hands {
-		if len(hand) != want[i] {
-			t.Errorf("hand %d has %d cards, want %d", i, len(hand), want[i])
+func TestDealGoesRoundRobin(t *testing.T) {
+	d, deck := NewDeck(), NewDeck()
+	hands := d.Deal(3, 13)
+	want := make([]Deck, 3)
+	for i := 0; i < 39; i += 3 {
+		want[0] = append(want[0], deck[i])
+		want[1] = append(want[1], deck[i+1])
+		want[2] = append(want[2], deck[i+2])
+	}
+	for i := range want {
+		if !slices.Equal(hands[i], want[i]) {
+			t.Errorf("hand %d = %v, want %v", i, hands[i], want[i])
 		}
-		total += len(hand)
-	}
-	if total != 52 {
-		t.Errorf("dealt %d cards, want all 52", total)
-	}
-	if len(d) != 0 {
-		t.Errorf("%d cards left in deck after dealing, want 0", len(d))
 	}
 }
 

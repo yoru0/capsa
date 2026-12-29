@@ -9,27 +9,28 @@ import (
 )
 
 func TestDeal(t *testing.T) {
-	p := Deal(4)
-	if len(p) != 4 {
-		t.Fatalf("got %d players, want 4", len(p))
-	}
-	seen := make(map[deck.Card]bool)
-	for i, pl := range p {
-		if want := fmt.Sprintf("Player %d", i+1); pl.Name != want {
-			t.Errorf("player %d is named %q, want %q", i, pl.Name, want)
-		}
-		if len(pl.Hand) != 13 {
-			t.Errorf("%s has %d cards, want 13", pl.Name, len(pl.Hand))
-		}
-		for _, card := range pl.Hand {
-			if seen[card] {
-				t.Errorf("card %v dealt twice", card)
+	for _, n := range []int{2, 3, 4} {
+		t.Run(fmt.Sprintf("%d players", n), func(t *testing.T) {
+			p := Deal(n)
+			if len(p) != n {
+				t.Fatalf("got %d players, want %d", len(p), n)
 			}
-			seen[card] = true
-		}
-	}
-	if len(seen) != 52 {
-		t.Errorf("dealt %d distinct cards, want 52", len(seen))
+			seen := make(map[deck.Card]bool)
+			for i, pl := range p {
+				if want := fmt.Sprintf("Player %d", i+1); pl.Name != want {
+					t.Errorf("player %d is named %q, want %q", i, pl.Name, want)
+				}
+				if len(pl.Hand) != 13 {
+					t.Errorf("%s has %d cards, want 13", pl.Name, len(pl.Hand))
+				}
+				for _, card := range pl.Hand {
+					if seen[card] {
+						t.Errorf("card %v dealt twice", card)
+					}
+					seen[card] = true
+				}
+			}
+		})
 	}
 }
 
