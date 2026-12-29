@@ -8,6 +8,8 @@ import (
 	"github.com/yoru0/capsa/internal/deck"
 )
 
+var threeOfSpades = deck.Card{Rank: deck.Three, Suit: deck.Spades}
+
 func newTestUI(input string) (*ui, *strings.Builder) {
 	var out strings.Builder
 	return &ui{in: bufio.NewReader(strings.NewReader(input)), out: &out}, &out

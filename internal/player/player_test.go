@@ -46,13 +46,48 @@ func TestDealHandsAreSorted(t *testing.T) {
 }
 
 func TestFirstToPlay(t *testing.T) {
-	p := Players{
-		{Name: "Player 1", Hand: deck.Deck{{Rank: deck.Three, Suit: deck.Hearts}}},
-		{Name: "Player 2", Hand: deck.Deck{{Rank: deck.Four, Suit: deck.Spades}}},
-		{Name: "Player 3", Hand: deck.Deck{{Rank: deck.Three, Suit: deck.Spades}}},
+	tests := []struct {
+		name  string
+		hands []deck.Deck
+		want  int
+	}{
+		{
+			name: "3♦ leads in a 4-player game",
+			hands: []deck.Deck{
+				{{Rank: deck.Three, Suit: deck.Spades}},
+				{{Rank: deck.Three, Suit: deck.Clubs}},
+				{{Rank: deck.Nine, Suit: deck.Clubs}, {Rank: deck.Three, Suit: deck.Diamonds}},
+				{{Rank: deck.Four, Suit: deck.Diamonds}},
+			},
+			want: 2,
+		},
+		{
+			name: "3♣ leads when 3♦ is left over",
+			hands: []deck.Deck{
+				{{Rank: deck.Three, Suit: deck.Spades}},
+				{{Rank: deck.Three, Suit: deck.Clubs}},
+			},
+			want: 1,
+		},
+		{
+			name: "4♦ leads when no three was dealt",
+			hands: []deck.Deck{
+				{{Rank: deck.Four, Suit: deck.Hearts}},
+				{{Rank: deck.Four, Suit: deck.Diamonds}},
+			},
+			want: 1,
+		},
 	}
-	if got := p.FirstToPlay(); got != 2 {
-		t.Errorf("FirstToPlay() = %d, want 2", got)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := make(Players, len(tt.hands))
+			for i, h := range tt.hands {
+				p[i].Hand = h
+			}
+			if got := p.FirstToPlay(); got != tt.want {
+				t.Errorf("FirstToPlay() = %d, want %d", got, tt.want)
+			}
+		})
 	}
 }
 

@@ -22,7 +22,7 @@ type promptResult struct {
 
 func leadingGame(h deck.Deck) *game.Game {
 	return game.New(player.Players{
-		{Name: "Player 1", Hand: append(hand(player.ThreeOfSpades), h...)},
+		{Name: "Player 1", Hand: append(hand(threeOfSpades), h...)},
 		{Name: "Player 2", Hand: hand(cd(deck.Two, deck.Spades))},
 		{Name: "Player 3", Hand: hand(cd(deck.Two, deck.Hearts))},
 	})
@@ -33,7 +33,7 @@ func followingGame(t *testing.T, h deck.Deck, toBeat deck.Card) *game.Game {
 	g := game.New(player.Players{
 		{Name: "Player 1", Hand: h},
 		{Name: "Player 2", Hand: hand(cd(deck.Two, deck.Spades))},
-		{Name: "Player 3", Hand: hand(player.ThreeOfSpades, toBeat, cd(deck.Two, deck.Hearts))},
+		{Name: "Player 3", Hand: hand(threeOfSpades, toBeat, cd(deck.Two, deck.Hearts))},
 	})
 	if _, err := g.Play(2, []int{0}); err != nil {
 		t.Fatalf("Player 3 playing %v: %v", toBeat, err)

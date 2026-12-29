@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/yoru0/capsa/internal/combo"
@@ -99,19 +100,23 @@ func fourSinglesGame(t *testing.T) *Game {
 	)
 }
 
-func TestNewThreeOfSpadesHolderLeads(t *testing.T) {
+func TestNewLowestCardHolderLeads(t *testing.T) {
 	g := newTestGame(t,
-		hand(cd(deck.Three, deck.Hearts), cd(deck.Four, deck.Clubs)),
+		hand(threeOfSpades, cd(deck.Four, deck.Clubs)),
 		hand(cd(deck.Five, deck.Spades)),
-		hand(threeOfSpades, cd(deck.Ace, deck.Diamonds)),
+		hand(cd(deck.Three, deck.Diamonds), cd(deck.Ace, deck.Diamonds)),
 		hand(cd(deck.Two, deck.Hearts)),
 	)
 	assertCurrent(t, g, "Player 3")
-	for _, p := range g.players {
-		for _, c := range p.Hand {
-			if c.Rank == deck.Three {
-				t.Errorf("%s still holds %v", p.Name, c)
-			}
+	want := []deck.Deck{
+		hand(cd(deck.Four, deck.Clubs)),
+		hand(cd(deck.Five, deck.Spades)),
+		hand(cd(deck.Ace, deck.Diamonds)),
+		hand(cd(deck.Two, deck.Hearts)),
+	}
+	for i, p := range g.players {
+		if !slices.Equal(p.Hand, want[i]) {
+			t.Errorf("%s holds %v, want %v", p.Name, p.Hand, want[i])
 		}
 	}
 	if g.round != 1 || g.Over() {

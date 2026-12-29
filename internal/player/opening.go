@@ -1,20 +1,23 @@
 package player
 
 import (
+	"cmp"
 	"slices"
 
 	"github.com/yoru0/capsa/internal/deck"
 )
 
-var ThreeOfSpades = deck.Card{Rank: deck.Three, Suit: deck.Spades}
-
 func (p Players) FirstToPlay() int {
+	first := -1
+	var lowest deck.Card
 	for i := range p {
-		if slices.Contains(p[i].Hand, ThreeOfSpades) {
-			return i
+		for _, c := range p[i].Hand {
+			if first == -1 || lower(c, lowest) {
+				first, lowest = i, c
+			}
 		}
 	}
-	return -1
+	return first
 }
 
 func (p Players) DiscardThrees() []deck.Deck {
@@ -29,4 +32,8 @@ func (p Players) DiscardThrees() []deck.Deck {
 		p[i].Hand = slices.DeleteFunc(p[i].Hand, isThree)
 	}
 	return threes
+}
+
+func lower(a, b deck.Card) bool {
+	return cmp.Or(cmp.Compare(a.Rank, b.Rank), cmp.Compare(a.Suit, b.Suit)) < 0
 }

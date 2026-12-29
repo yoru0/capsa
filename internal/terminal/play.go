@@ -2,7 +2,6 @@ package terminal
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 
 	"github.com/yoru0/capsa/internal/game"
@@ -57,12 +56,12 @@ func (u *ui) playGame(g *game.Game) error {
 
 func (u *ui) printThrees(v game.View) {
 	fmt.Fprintln(u.out, "Threes in hand ~")
-	for _, p := range v.Players {
+	for seat, p := range v.Players {
 		if len(p.Threes) == 0 {
 			continue
 		}
 		marker := "    "
-		if slices.Contains(p.Threes, player.ThreeOfSpades) {
+		if seat == v.Current {
 			marker = "->  "
 		}
 		fmt.Fprintf(u.out, "%s%s -- ", marker, p.Name)

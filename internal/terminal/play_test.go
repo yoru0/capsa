@@ -31,9 +31,26 @@ func lastStatus(t *testing.T, g *game.Game, choices ...string) string {
 	return bars[len(bars)-1]
 }
 
+func TestThreesScreenMarksOnlyTheLeader(t *testing.T) {
+	g := game.New(player.Players{
+		{Name: "Player 1", Hand: hand(cd(deck.Four, deck.Diamonds))},
+		{Name: "Player 2", Hand: hand(cd(deck.Three, deck.Diamonds), cd(deck.Five, deck.Diamonds))},
+		{Name: "Player 3", Hand: hand(cd(deck.Six, deck.Diamonds))},
+		{Name: "Player 4", Hand: hand(cd(deck.Three, deck.Spades), cd(deck.Seven, deck.Diamonds))},
+	})
+	u, out := newTestUI("")
+	u.printThrees(g.View(0))
+	want := "Threes in hand ~\n" +
+		"->  Player 2 -- \033[31m3♦\033[0m \n" +
+		"    Player 4 -- \033[36m3♠\033[0m \n\n"
+	if out.String() != want {
+		t.Errorf("threes screen = %q, want %q", out.String(), want)
+	}
+}
+
 func TestStatusBarNamesSkippedPlayersInPlayerOrder(t *testing.T) {
 	g := game.New(player.Players{
-		{Name: "Player 1", Hand: hand(player.ThreeOfSpades, cd(deck.Four, deck.Diamonds), cd(deck.Eight, deck.Diamonds), cd(deck.Two, deck.Diamonds))},
+		{Name: "Player 1", Hand: hand(threeOfSpades, cd(deck.Four, deck.Diamonds), cd(deck.Eight, deck.Diamonds), cd(deck.Two, deck.Diamonds))},
 		{Name: "Player 2", Hand: hand(cd(deck.Five, deck.Diamonds), cd(deck.Two, deck.Clubs))},
 		{Name: "Player 3", Hand: hand(cd(deck.Six, deck.Diamonds), cd(deck.Two, deck.Hearts))},
 		{Name: "Player 4", Hand: hand(cd(deck.Seven, deck.Diamonds), cd(deck.Two, deck.Spades))},
@@ -46,7 +63,7 @@ func TestStatusBarNamesSkippedPlayersInPlayerOrder(t *testing.T) {
 
 func TestStatusBarNamesNobodyAfterAPlayerGoesOut(t *testing.T) {
 	g := game.New(player.Players{
-		{Name: "Player 1", Hand: hand(player.ThreeOfSpades, cd(deck.Four, deck.Diamonds), cd(deck.Eight, deck.Diamonds))},
+		{Name: "Player 1", Hand: hand(threeOfSpades, cd(deck.Four, deck.Diamonds), cd(deck.Eight, deck.Diamonds))},
 		{Name: "Player 2", Hand: hand(cd(deck.Five, deck.Diamonds), cd(deck.Two, deck.Clubs))},
 		{Name: "Player 3", Hand: hand(cd(deck.Six, deck.Diamonds))},
 		{Name: "Player 4", Hand: hand(cd(deck.Seven, deck.Diamonds), cd(deck.Two, deck.Spades))},
@@ -60,7 +77,7 @@ func TestStatusBarNamesNobodyAfterAPlayerGoesOut(t *testing.T) {
 func TestStandingsNamePlayersInFinishingOrder(t *testing.T) {
 	g := game.New(player.Players{
 		{Name: "Bob", Hand: hand(cd(deck.Six, deck.Diamonds), cd(deck.Seven, deck.Diamonds))},
-		{Name: "Carol", Hand: hand(player.ThreeOfSpades, cd(deck.Four, deck.Diamonds))},
+		{Name: "Carol", Hand: hand(threeOfSpades, cd(deck.Four, deck.Diamonds))},
 		{Name: "Bob", Hand: hand(cd(deck.Five, deck.Diamonds))},
 	})
 	u, out := newTestUI("\n\n1\n\n\n1\n\n")
