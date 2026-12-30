@@ -25,16 +25,19 @@ type Room struct {
 type State struct {
 	Code    string
 	Seat    int
+	Host    int
 	Players []Player
 }
 
 type Player struct {
-	Name string
+	Name      string
+	Connected bool
 }
 
 type member struct {
-	name  string
-	token string
+	name       string
+	token      string
+	connection chan struct{}
 }
 
 func (r *Room) State(token string) (State, error) {
@@ -47,6 +50,7 @@ func (r *Room) State(token string) (State, error) {
 	return State{
 		Code:    r.code,
 		Seat:    seat,
+		Host:    r.host(),
 		Players: r.players(),
 	}, nil
 }
@@ -67,6 +71,7 @@ func (r *Room) join(name string) (token string, err error) {
 	}
 	joiner := newMember(name)
 	r.members = append(r.members, joiner)
+	r.signal()
 	return joiner.token, nil
 }
 
@@ -81,7 +86,7 @@ func (r *Room) seat(token string) (int, error) {
 func (r *Room) players() []Player {
 	players := make([]Player, len(r.members))
 	for i, m := range r.members {
-		players[i] = Player{Name: m.name}
+		players[i] = Player{Name: m.name, Connected: m.connected()}
 	}
 	return players
 }

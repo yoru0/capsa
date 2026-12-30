@@ -59,3 +59,60 @@ func mustJoin(t *testing.T, rs *Rooms, code, name string) (token string) {
 	}
 	return token
 }
+
+func mustConnect(t *testing.T, r *Room, token string) (changes <-chan struct{}, disconnect func()) {
+	t.Helper()
+	changes, disconnect, err := r.Connect(token)
+	if err != nil {
+		t.Fatalf("Connect() = %v", err)
+	}
+	return changes, disconnect
+}
+
+func openRoom(t *testing.T, names ...string) (rs *Rooms, r *Room, tokens []string) {
+	t.Helper()
+	rs = NewRooms()
+	code, token := mustCreate(t, rs, names[0])
+	tokens = append(tokens, token)
+	for _, name := range names[1:] {
+		tokens = append(tokens, mustJoin(t, rs, code, name))
+	}
+	return rs, mustFind(t, rs, code), tokens
+}
+
+func readSignal(changes <-chan struct{}) string {
+	select {
+	case _, open := <-changes:
+		if !open {
+			return "ended"
+		}
+		return "changed"
+	default:
+		return "nothing"
+	}
+}
+
+func assertSignal(t *testing.T, who string, changes <-chan struct{}, want string) {
+	t.Helper()
+	if got := readSignal(changes); got != want {
+		t.Errorf("%s was told %q, want %q", who, got, want)
+	}
+}
+
+func assertConnected(t *testing.T, s State, want ...bool) {
+	t.Helper()
+	var got []bool
+	for _, p := range s.Players {
+		got = append(got, p.Connected)
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("connected = %v, want %v", got, want)
+	}
+}
+
+func assertHost(t *testing.T, r *Room, token string, want int) {
+	t.Helper()
+	if got := mustState(t, r, token).Host; got != want {
+		t.Errorf("host = %d, want %d", got, want)
+	}
+}
