@@ -31,6 +31,14 @@ func (rs *Rooms) Create(name string) (code, token string, err error) {
 	return code, creator.token, nil
 }
 
+func (rs *Rooms) Join(code, name string) (token string, err error) {
+	r, err := rs.Find(code)
+	if err != nil {
+		return "", err
+	}
+	return r.join(name)
+}
+
 func (rs *Rooms) Find(code string) (*Room, error) {
 	rs.mu.Lock()
 	defer rs.mu.Unlock()

@@ -10,8 +10,11 @@ import (
 var (
 	ErrInvalidName  = errors.New("the name must be 1 to 20 printable characters")
 	ErrRoomNotFound = errors.New("room not found")
+	ErrRoomFull     = errors.New("the room is full")
 	ErrUnknownToken = errors.New("unknown token")
 )
+
+const maxPlayers = 4
 
 type Room struct {
 	mu      sync.Mutex
@@ -50,6 +53,21 @@ func (r *Room) State(token string) (State, error) {
 
 func newMember(name string) *member {
 	return &member{name: name, token: rand.Text()}
+}
+
+func (r *Room) join(name string) (token string, err error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if len(r.members) == maxPlayers {
+		return "", ErrRoomFull
+	}
+	name, err = cleanName(name)
+	if err != nil {
+		return "", err
+	}
+	joiner := newMember(name)
+	r.members = append(r.members, joiner)
+	return joiner.token, nil
 }
 
 func (r *Room) seat(token string) (int, error) {

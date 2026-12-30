@@ -50,3 +50,12 @@ func drawCodes(rs *Rooms, codes ...string) {
 		return code
 	}
 }
+
+func mustJoin(t *testing.T, rs *Rooms, code, name string) (token string) {
+	t.Helper()
+	token, err := rs.Join(code, name)
+	if err != nil {
+		t.Fatalf("Join(%q, %q) = %v", code, name, err)
+	}
+	return token
+}
